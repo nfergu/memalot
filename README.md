@@ -187,6 +187,56 @@ To get help, run a command with the `--help` flag. For example:
 memalot print --help
 ```
 
+## Web UI<a id="web-ui"></a>
+
+Memalot includes a web-based user interface for viewing reports in a browser. The web UI displays report information in an interactive table format with pagination.
+
+### Installation
+
+To use the web UI, install Memalot with web dependencies:
+
+```bash
+pip install memalot[web]
+```
+
+The web UI is pre-built and included in the package, so you don't need Node.js to use it.
+
+### Running the Web UI
+
+Simply run:
+
+```bash
+memalot web
+```
+
+This will:
+1. Start the web server on `http://127.0.0.1:8080`
+2. Automatically open your default browser to the web UI
+
+You can customize the host and port:
+
+```bash
+memalot web --host 0.0.0.0 --port 8000
+```
+
+### Features
+
+- **Paginated report list**: Browse reports 30 at a time
+- **Dark theme**: Matches the CLI color scheme
+- **Automatic browser launch**: No need to manually open the URL
+- **Built-in API docs**: Visit `/docs` or `/redoc` for API documentation
+
+### API Documentation
+
+FastAPI automatically generates interactive API documentation at:
+
+- **Swagger UI**: `http://127.0.0.1:8080/docs`
+- **ReDoc**: `http://127.0.0.1:8080/redoc`
+
+### For Developers
+
+If you're developing the web UI itself, see [WEB_UI_BUILD.md](WEB_UI_BUILD.md) for build instructions. For architecture details, see [web_ui/README.md](web_ui/README.md) and [web_ui/ARCHITECTURE.md](web_ui/ARCHITECTURE.md).
+
 ## MCP Server<a id="mcp-server"></a>
 
 Memalot has an MCP server that can be used to analyze leak reports using your favorite AI tool. The MCP server uses the [stdio transport](https://modelcontextprotocol.io/docs/learn/architecture#transport-layer) so you need to run it on the same machine as the AI tool. 

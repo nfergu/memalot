@@ -148,6 +148,42 @@ def _display_reports(summaries: List[ReportSummary], force_terminal: bool | None
     console.print(table)
 
 
+def _start_web_server(host: str = "127.0.0.1", port: int = 8080, report_directory: str | None = None) -> None:
+    """
+    Start the web server for viewing reports.
+
+    Args:
+        host: The host to bind to.
+        port: The port to bind to.
+        report_directory: The directory to search for reports. If None, the
+            default directory will be used.
+    """
+    try:
+        from memalot.web_server import start_server
+    except ImportError:
+        print("Error: FastAPI and uvicorn are required to run the web server.")
+        print("Please install them with: pip install memalot[web]")
+        sys.exit(1)
+
+    import webbrowser
+    import threading
+    
+    url = f"http://{host}:{port}"
+    print(f"Starting Memalot web server on {url}")
+    print(f"Opening browser...")
+    
+    # Open browser after a short delay to let the server start
+    def open_browser() -> None:
+        import time
+        time.sleep(1.5)
+        webbrowser.open(url)
+    
+    browser_thread = threading.Thread(target=open_browser, daemon=True)
+    browser_thread.start()
+    
+    start_server(host=host, port=port, report_directory=report_directory)
+
+
 def entrypoint(sys_args: List[str]) -> int:
     """
     Main CLI entry point.
@@ -206,6 +242,26 @@ def entrypoint(sys_args: List[str]) -> int:
         help="Only print the summary table and not object details",
     )
 
+    # Web command
+    web_parser = subparsers.add_parser("web", help="Start the web server for viewing reports")
+    web_parser.add_argument(
+        "--host",
+        type=str,
+        default="127.0.0.1",
+        help="Host to bind to (default: 127.0.0.1)",
+    )
+    web_parser.add_argument(
+        "--port",
+        type=int,
+        default=8080,
+        help="Port to bind to (default: 8080)",
+    )
+    web_parser.add_argument(
+        "--report-directory",
+        type=str,
+        help="Directory to search for reports (default: ~/.memalot/reports)",
+    )
+
     args = parser.parse_args(sys_args)
 
     if args.command == "list":
@@ -228,6 +284,12 @@ def entrypoint(sys_args: List[str]) -> int:
             force_terminal=args.force_terminal if args.force_terminal else None,
             filter_types=filter_types,
             summary_only=args.summary_only,
+        )
+    elif args.command == "web":
+        _start_web_server(
+            host=args.host,
+            port=args.port,
+            report_directory=args.report_directory,
         )
     else:  # pragma: no cover
         parser.print_help()

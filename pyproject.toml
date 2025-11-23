@@ -17,6 +17,12 @@ dependencies = [
     "networkx>=2.8",
 ]
 
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-data]
+memalot = ["web_ui_build/**/*"]
+
 [project.urls]
 Repository = "https://github.com/nfergu/memalot"
 
@@ -31,6 +37,10 @@ test = [
 ]
 mcp = [
     "fastmcp>=2.12"
+]
+web = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0"
 ]
 
 [tool.ruff]
