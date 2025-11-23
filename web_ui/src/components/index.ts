@@ -7,4 +7,5 @@ export { ReportsTable } from './ReportsTable';
 export { LoadingSpinner } from './LoadingSpinner';
 export { ErrorMessage } from './ErrorMessage';
 export { Pagination } from './Pagination';
+export { ThemeToggle } from './ThemeToggle';
 

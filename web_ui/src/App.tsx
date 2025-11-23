@@ -9,31 +9,32 @@ import { LoadingSpinner } from './components/LoadingSpinner';
 import { ErrorMessage } from './components/ErrorMessage';
 import { fetchReports } from './services/api';
 import { ReportSummary } from './types/Report';
-import { theme } from './styles';
-
-const styles = {
-  app: {
-    minHeight: '100vh',
-    backgroundColor: theme.colors.background.primary,
-  },
-  container: {
-    maxWidth: '1400px',
-    margin: '0 auto',
-    padding: `0 ${theme.spacing.xl}`,
-  },
-  content: {
-    paddingBottom: theme.spacing.xl,
-  },
-  footer: {
-    textAlign: 'center' as const,
-    padding: theme.spacing.lg,
-    color: theme.colors.text.muted,
-    fontSize: theme.typography.sizes.sm,
-    fontFamily: theme.typography.fonts.body,
-  },
-};
+import { useTheme } from './contexts/ThemeContext';
 
 export const App: React.FC = () => {
+  const { theme } = useTheme();
+
+  const styles = {
+    app: {
+      minHeight: '100vh',
+      backgroundColor: theme.colors.background.primary,
+    },
+    container: {
+      maxWidth: '1400px',
+      margin: '0 auto',
+      padding: `0 ${theme.spacing.xl}`,
+    },
+    content: {
+      paddingBottom: theme.spacing.xl,
+    },
+    footer: {
+      textAlign: 'center' as const,
+      padding: theme.spacing.lg,
+      color: theme.colors.text.muted,
+      fontSize: theme.typography.sizes.sm,
+      fontFamily: theme.typography.fonts.body,
+    },
+  };
   const [reports, setReports] = useState<ReportSummary[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);

@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { ReportSummary } from '../types/Report';
-import { theme } from '../styles';
+import { useTheme } from '../contexts/ThemeContext';
 import { Pagination } from './Pagination';
 
 interface ReportsTableProps {
@@ -16,76 +16,6 @@ interface ReportsTableProps {
   onPageChange: (page: number) => void;
 }
 
-const styles = {
-  tableContainer: {
-    width: '100%',
-    overflowX: 'auto' as const,
-    borderRadius: theme.radii.md,
-    boxShadow: theme.shadows.md,
-    backgroundColor: theme.colors.background.card,
-  },
-  table: {
-    width: '100%',
-    borderCollapse: 'collapse' as const,
-    fontSize: theme.typography.sizes.sm,
-    fontFamily: theme.typography.fonts.body,
-  },
-  thead: {
-    backgroundColor: theme.colors.table.headerBackground,
-    borderBottom: `2px solid ${theme.colors.border.default}`,
-  },
-  th: {
-    padding: theme.spacing.md,
-    textAlign: 'left' as const,
-    fontWeight: theme.typography.weights.semibold,
-    color: theme.colors.table.headerText,
-    fontSize: theme.typography.sizes.sm,
-    textTransform: 'uppercase' as const,
-    letterSpacing: '0.05em',
-  },
-  thRight: {
-    textAlign: 'right' as const,
-  },
-  tbody: {
-    backgroundColor: theme.colors.background.card,
-  },
-  tr: {
-    borderBottom: `1px solid ${theme.colors.table.border}`,
-    transition: theme.transitions.fast,
-  },
-  trHover: {
-    backgroundColor: theme.colors.table.rowHover,
-  },
-  td: {
-    padding: theme.spacing.md,
-    color: theme.colors.text.primary,
-    fontSize: theme.typography.sizes.sm,
-  },
-  tdMono: {
-    fontFamily: theme.typography.fonts.mono,
-    color: theme.colors.primary.cyan,
-  },
-  tdRight: {
-    textAlign: 'right' as const,
-    fontFamily: theme.typography.fonts.mono,
-    color: theme.colors.primary.magenta,
-  },
-  tdArguments: {
-    fontFamily: theme.typography.fonts.mono,
-    color: theme.colors.text.secondary,
-    maxWidth: '300px',
-    overflow: 'hidden' as const,
-    textOverflow: 'ellipsis' as const,
-    whiteSpace: 'nowrap' as const,
-  },
-  emptyState: {
-    padding: theme.spacing.xl,
-    textAlign: 'center' as const,
-    color: theme.colors.text.secondary,
-    fontSize: theme.typography.sizes.base,
-  },
-};
-
 export const ReportsTable: React.FC<ReportsTableProps> = ({
   reports,
   currentPage,
@@ -94,7 +24,85 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
   pageSize,
   onPageChange,
 }) => {
+  const { theme } = useTheme();
   const [hoveredRow, setHoveredRow] = React.useState<number | null>(null);
+
+  const styles = {
+    tableContainer: {
+      width: '100%',
+      overflowX: 'auto' as const,
+      borderRadius: theme.radii.md,
+      boxShadow: theme.shadows.md,
+      backgroundColor: theme.colors.background.card,
+    },
+    table: {
+      width: '100%',
+      borderCollapse: 'collapse' as const,
+      fontSize: theme.typography.sizes.sm,
+      fontFamily: theme.typography.fonts.body,
+    },
+    thead: {
+      backgroundColor: theme.colors.table.headerBackground,
+      borderBottom: `2px solid ${theme.colors.border.default}`,
+    },
+    th: {
+      padding: theme.spacing.md,
+      textAlign: 'left' as const,
+      fontWeight: theme.typography.weights.semibold,
+      color: theme.colors.table.headerText,
+      fontSize: theme.typography.sizes.sm,
+      textTransform: 'uppercase' as const,
+      letterSpacing: '0.05em',
+    },
+    thRight: {
+      textAlign: 'right' as const,
+    },
+    tbody: {
+      backgroundColor: theme.colors.background.card,
+    },
+    tr: {
+      borderBottom: `1px solid ${theme.colors.table.border}`,
+      transition: theme.transitions.fast,
+    },
+    trHover: {
+      backgroundColor: theme.colors.table.rowHover,
+    },
+    td: {
+      padding: theme.spacing.md,
+      color: theme.colors.text.primary,
+      fontSize: theme.typography.sizes.sm,
+    },
+    tdMono: {
+      fontFamily: theme.typography.fonts.mono,
+      color: theme.colors.primary.cyan,
+    },
+    tdRight: {
+      textAlign: 'right' as const,
+      fontFamily: theme.typography.fonts.mono,
+      color: theme.colors.primary.magenta,
+    },
+    tdStartTime: {
+      fontFamily: theme.typography.fonts.mono,
+      color: theme.colors.text.secondary,
+      minWidth: '150px',
+    },
+    tdArguments: {
+      fontFamily: theme.typography.fonts.mono,
+      color: theme.colors.text.secondary,
+      minWidth: '300px',
+      whiteSpace: 'normal' as const,
+      wordBreak: 'break-word' as const,
+    },
+    tdReportId: {
+      minWidth: '150px',
+    },
+    emptyState: {
+      padding: theme.spacing.xl,
+      textAlign: 'center' as const,
+      color: theme.colors.text.secondary,
+      fontSize: theme.typography.sizes.base,
+    },
+  };
 
   if (reports.length === 0 && total === 0) {
     return (
@@ -143,19 +151,19 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
                 onMouseEnter={() => setHoveredRow(index)}
                 onMouseLeave={() => setHoveredRow(null)}
               >
-                <td style={{ ...styles.td, ...styles.tdMono }}>
+                <td style={{ ...styles.td, ...styles.tdMono, ...styles.tdReportId }}>
                   {report.reportId}
                 </td>
                 <td style={{ ...styles.td, ...styles.tdRight }}>
                   {report.iterationCount}
                 </td>
-                <td style={styles.td}>
+                <td style={{ ...styles.td, ...styles.tdStartTime }}>
                   {formattedTime}
                 </td>
                 <td style={{ ...styles.td, ...styles.tdMono }}>
                   {report.entrypoint}
                 </td>
-                <td style={{ ...styles.td, ...styles.tdArguments }} title={argsString}>
+                <td style={{ ...styles.td, ...styles.tdArguments }}>
                   {argsString || '(none)'}
                 </td>
               </tr>

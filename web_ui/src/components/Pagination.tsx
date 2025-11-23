@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { theme } from '../styles';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface PaginationProps {
   currentPage: number;
@@ -13,54 +13,6 @@ interface PaginationProps {
   pageSize: number;
 }
 
-const styles = {
-  container: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: theme.spacing.md,
-    backgroundColor: theme.colors.background.card,
-    borderTop: `1px solid ${theme.colors.table.border}`,
-    fontFamily: theme.typography.fonts.body,
-  },
-  info: {
-    fontSize: theme.typography.sizes.sm,
-    color: theme.colors.text.secondary,
-  },
-  controls: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-  },
-  button: {
-    padding: `${theme.spacing.sm} ${theme.spacing.md}`,
-    fontSize: theme.typography.sizes.sm,
-    fontWeight: theme.typography.weights.medium,
-    color: theme.colors.text.primary,
-    backgroundColor: theme.colors.background.tertiary,
-    border: `1px solid ${theme.colors.border.subtle}`,
-    borderRadius: theme.radii.sm,
-    cursor: 'pointer',
-    transition: theme.transitions.fast,
-    fontFamily: theme.typography.fonts.body,
-  },
-  buttonHover: {
-    backgroundColor: theme.colors.background.hover,
-    borderColor: theme.colors.border.default,
-  },
-  buttonDisabled: {
-    cursor: 'not-allowed',
-    opacity: 0.5,
-  },
-  pageInfo: {
-    fontSize: theme.typography.sizes.sm,
-    color: theme.colors.text.primary,
-    fontFamily: theme.typography.fonts.mono,
-    minWidth: '100px',
-    textAlign: 'center' as const,
-  },
-};
-
 export const Pagination: React.FC<PaginationProps> = ({
   currentPage,
   totalPages,
@@ -68,7 +20,56 @@ export const Pagination: React.FC<PaginationProps> = ({
   total,
   pageSize,
 }) => {
+  const { theme } = useTheme();
   const [hoveredButton, setHoveredButton] = React.useState<string | null>(null);
+
+  const styles = {
+    container: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: theme.spacing.md,
+      backgroundColor: theme.colors.background.card,
+      borderTop: `1px solid ${theme.colors.table.border}`,
+      fontFamily: theme.typography.fonts.body,
+    },
+    info: {
+      fontSize: theme.typography.sizes.sm,
+      color: theme.colors.text.secondary,
+    },
+    controls: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: theme.spacing.sm,
+    },
+    button: {
+      padding: `${theme.spacing.sm} ${theme.spacing.md}`,
+      fontSize: theme.typography.sizes.sm,
+      fontWeight: theme.typography.weights.medium,
+      color: theme.colors.text.primary,
+      backgroundColor: theme.colors.background.tertiary,
+      border: `1px solid ${theme.colors.border.subtle}`,
+      borderRadius: theme.radii.sm,
+      cursor: 'pointer',
+      transition: theme.transitions.fast,
+      fontFamily: theme.typography.fonts.body,
+    },
+    buttonHover: {
+      backgroundColor: theme.colors.background.hover,
+      borderColor: theme.colors.border.default,
+    },
+    buttonDisabled: {
+      cursor: 'not-allowed',
+      opacity: 0.5,
+    },
+    pageInfo: {
+      fontSize: theme.typography.sizes.sm,
+      color: theme.colors.text.primary,
+      fontFamily: theme.typography.fonts.mono,
+      minWidth: '100px',
+      textAlign: 'center' as const,
+    },
+  };
 
   const startItem = (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(currentPage * pageSize, total);
