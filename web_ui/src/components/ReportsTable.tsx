@@ -37,6 +37,7 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
     },
     table: {
       width: '100%',
+      tableLayout: 'fixed' as const,
       borderCollapse: 'collapse' as const,
       fontSize: theme.typography.sizes.sm,
       fontFamily: theme.typography.fonts.body,
@@ -84,17 +85,19 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
     tdStartTime: {
       fontFamily: theme.typography.fonts.mono,
       color: theme.colors.text.secondary,
-      minWidth: '150px',
     },
     tdArguments: {
       fontFamily: theme.typography.fonts.mono,
       color: theme.colors.text.secondary,
-      minWidth: '300px',
+      whiteSpace: 'normal' as const,
+      wordBreak: 'break-word' as const,
+    },
+    tdEntrypoint: {
+      fontFamily: theme.typography.fonts.mono,
       whiteSpace: 'normal' as const,
       wordBreak: 'break-word' as const,
     },
     tdReportId: {
-      minWidth: '150px',
     },
     emptyState: {
       padding: theme.spacing.xl,
@@ -119,11 +122,11 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
       <table style={styles.table}>
         <thead style={styles.thead}>
           <tr>
-            <th style={styles.th}>Report ID</th>
-            <th style={{ ...styles.th, ...styles.thRight }}>Iterations</th>
-            <th style={styles.th}>Start Time</th>
-            <th style={styles.th}>Entrypoint</th>
-            <th style={styles.th}>Arguments</th>
+            <th style={{ ...styles.th, width: '12%' }}>Report ID</th>
+            <th style={{ ...styles.th, ...styles.thRight, width: '10%' }}>Iterations</th>
+            <th style={{ ...styles.th, width: '17%' }}>Start Time</th>
+            <th style={{ ...styles.th, width: '33%' }}>Entrypoint</th>
+            <th style={{ ...styles.th, width: '28%' }}>Arguments</th>
           </tr>
         </thead>
         <tbody style={styles.tbody}>
@@ -160,7 +163,7 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
                 <td style={{ ...styles.td, ...styles.tdStartTime }}>
                   {formattedTime}
                 </td>
-                <td style={{ ...styles.td, ...styles.tdMono }}>
+                <td style={{ ...styles.td, ...styles.tdMono, ...styles.tdEntrypoint }}>
                   {report.entrypoint}
                 </td>
                 <td style={{ ...styles.td, ...styles.tdArguments }}>

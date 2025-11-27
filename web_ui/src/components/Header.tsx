@@ -4,7 +4,6 @@
 
 import React from 'react';
 import { useTheme } from '../contexts/ThemeContext';
-import { ThemeToggle } from './ThemeToggle';
 
 export const Header: React.FC = () => {
   const { theme } = useTheme();
@@ -13,18 +12,28 @@ export const Header: React.FC = () => {
     header: {
       backgroundColor: theme.colors.background.secondary,
       borderBottom: `2px solid ${theme.colors.border.default}`,
-      padding: `${theme.spacing.lg} ${theme.spacing.xl}`,
       marginBottom: theme.spacing.xl,
     },
     headerContent: {
       maxWidth: '1400px',
       margin: '0 auto',
+      padding: `${theme.spacing.lg} ${theme.spacing.xl}`,
       display: 'flex',
-      justifyContent: 'space-between',
       alignItems: 'center',
     },
     titleSection: {
-      flex: 1,
+      display: 'flex',
+      alignItems: 'center',
+      gap: theme.spacing.md,
+    },
+    logo: {
+      height: '48px',
+      width: 'auto',
+      display: 'block',
+    },
+    titleContainer: {
+      display: 'flex',
+      flexDirection: 'column' as const,
     },
     title: {
       margin: 0,
@@ -46,10 +55,14 @@ export const Header: React.FC = () => {
     <header style={styles.header}>
       <div style={styles.headerContent}>
         <div style={styles.titleSection}>
-          <h1 style={styles.title}>Memalot Reports</h1>
-          <p style={styles.subtitle}>Memory leak detection reports</p>
+          <div style={styles.titleContainer}>
+            <img 
+              src="/logo.png" 
+              alt="Memalot Logo" 
+              style={styles.logo}
+            />
+          </div>
         </div>
-        <ThemeToggle />
       </div>
     </header>
   );
