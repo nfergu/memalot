@@ -29,9 +29,16 @@
   background-color: rgba(49, 137, 192, 0.15) !important; /* Blue hover to match theme */
 }
 
-/* Blue tree line styling - target SVG elements directly */
-.rstree-dark-theme svg line,
+/* Set default color for ALL SVG paths (icons) - tree line rules below will override this */
 .rstree-dark-theme svg path {
+  stroke: #98E2C6 !important; /* Mint green icon strokes by default */
+}
+
+/* Blue tree line styling - target SVG elements directly, but exclude icon SVGs */
+.rstree-dark-theme svg[class*="line"] line,
+.rstree-dark-theme svg[class*="line"] path,
+.rstree-dark-theme svg[class*="connector"] line,
+.rstree-dark-theme svg[class*="connector"] path {
   display: block !important;
   visibility: visible !important;
   stroke: #3189C0 !important; /* Primary blue */
@@ -128,25 +135,36 @@
 .rstree-dark-theme [class*="selected"],
 .rstree-dark-theme [class*="active"],
 .rstree-dark-theme [aria-selected="true"] {
-  background-color: rgba(241, 191, 152, 0.2) !important; /* Yellow/peach selection */
-  color: #F1BF98 !important; /* Yellow/peach text */
+  background-color: rgba(152, 226, 198, 0.2) !important; /* Mint green selection */
+  color: #98E2C6 !important; /* Mint green text */
 }
 
 /* Icon colors matching theme - only target icon SVGs, not tree line SVGs */
 .rstree-dark-theme svg:not([class*="line"]):not([class*="connector"]) {
-  color: #3189C0 !important; /* Blue icons */
-  fill: #3189C0 !important;
+  color: #98E2C6 !important; /* Mint green icons */
+  fill: #98E2C6 !important;
   transition: color 0.2s ease, fill 0.2s ease !important;
 }
 
+
 .rstree-memalot-nodes:hover svg:not([class*="line"]):not([class*="connector"]) {
-  color: #4BA3D4 !important; /* Bright blue on hover */
-  fill: #4BA3D4 !important;
+  color: #B0E8D0 !important; /* Lighter mint green on hover */
+  fill: #B0E8D0 !important;
+}
+
+.rstree-memalot-nodes:hover svg:not([class*="line"]):not([class*="connector"]) path {
+  stroke: #B0E8D0 !important; /* Lighter mint green icon strokes on hover */
 }
 
 .rstree-dark-theme [class*="selected"] svg:not([class*="line"]):not([class*="connector"]),
 .rstree-dark-theme [class*="active"] svg:not([class*="line"]):not([class*="connector"]),
 .rstree-dark-theme [aria-selected="true"] svg:not([class*="line"]):not([class*="connector"]) {
-  color: #F1BF98 !important; /* Yellow/peach for selected */
-  fill: #F1BF98 !important;
+  color: #98E2C6 !important; /* Mint green for selected */
+  fill: #98E2C6 !important;
+}
+
+.rstree-dark-theme [class*="selected"] svg:not([class*="line"]):not([class*="connector"]) path,
+.rstree-dark-theme [class*="active"] svg:not([class*="line"]):not([class*="connector"]) path,
+.rstree-dark-theme [aria-selected="true"] svg:not([class*="line"]):not([class*="connector"]) path {
+  stroke: #98E2C6 !important; /* Mint green icon strokes for selected */
 }

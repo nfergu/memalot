@@ -30,12 +30,27 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
   const [hoveredRow, setHoveredRow] = React.useState<number | null>(null);
 
   const styles = {
-    tableContainer: {
-      width: '100%',
-      overflowX: 'auto' as const,
+    container: {
+      marginTop: theme.spacing.xl,
       borderRadius: theme.radii.md,
       boxShadow: theme.shadows.md,
       backgroundColor: theme.colors.background.card,
+      overflow: 'hidden' as const,
+    },
+    header: {
+      padding: theme.spacing.lg,
+      backgroundColor: theme.colors.background.secondary,
+      borderBottom: `1px solid ${theme.colors.primary.blue}`,
+    },
+    headerTitle: {
+      fontSize: theme.typography.sizes.xl,
+      fontWeight: theme.typography.weights.bold,
+      color: theme.colors.text.primary,
+      fontFamily: theme.typography.fonts.heading,
+    },
+    tableContainer: {
+      width: '100%',
+      overflowX: 'auto' as const,
     },
     table: {
       width: '100%',
@@ -46,7 +61,7 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
     },
     thead: {
       backgroundColor: theme.colors.table.headerBackground,
-      borderBottom: `2px solid ${theme.colors.border.default}`,
+      borderBottom: `1px solid ${theme.colors.primary.blue}`,
     },
     th: {
       padding: theme.spacing.md,
@@ -107,12 +122,16 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
       textAlign: 'center' as const,
       color: theme.colors.text.secondary,
       fontSize: theme.typography.sizes.base,
+      backgroundColor: theme.colors.background.card,
     },
   };
 
   if (reports.length === 0 && total === 0) {
     return (
-      <div style={styles.tableContainer}>
+      <div style={styles.container}>
+        <div style={styles.header}>
+          <div style={styles.headerTitle}>Memory Leak Reports</div>
+        </div>
         <div style={styles.emptyState}>
           No reports found.
         </div>
@@ -121,8 +140,12 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
   }
 
   return (
-    <div style={styles.tableContainer}>
-      <table style={styles.table}>
+    <div style={styles.container}>
+      <div style={styles.header}>
+        <div style={styles.headerTitle}>Memory Leak Reports</div>
+      </div>
+      <div style={styles.tableContainer}>
+        <table style={styles.table}>
         <thead style={styles.thead}>
           <tr>
             <th style={{ ...styles.th, width: '12%' }}>Report ID</th>
@@ -178,6 +201,7 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
           })}
         </tbody>
       </table>
+      </div>
       {totalPages > 1 && (
         <Pagination
           currentPage={currentPage}

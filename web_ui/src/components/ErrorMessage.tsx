@@ -46,7 +46,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({ message, onRetry }) 
       fontWeight: theme.typography.weights.medium,
       color: theme.colors.text.inverse,
       backgroundColor: theme.colors.primary.yellow,
-      border: 'none',
+      border: '1px solid #FFFFFF',
       borderRadius: theme.radii.md,
       cursor: 'pointer',
       transition: theme.transitions.fast,
@@ -54,6 +54,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({ message, onRetry }) 
     },
     buttonHover: {
       backgroundColor: theme.colors.primary.cyan,
+      borderColor: theme.colors.border.default,
     },
   };
 

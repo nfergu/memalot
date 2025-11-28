@@ -1,32 +1,32 @@
 /**
  * Centralized color palette for the Memalot web application.
- * Color scheme: https://coolors.co/cc2936-f1bf98-3189c0-eee5e9-68a357
+ * Color scheme: https://coolors.co/98e2c6-f1bf98-3189c0-eee5e9-545c52
  */
 
 export const darkColors = {
   // Primary colors - from Coolors palette
   primary: {
     yellow: '#F1BF98',      // Peach/Sand - warm accent
-    cyan: '#68A357',        // Green - success and positive states
+    cyan: '#98E2C6',        // Mint green - success and positive states
     magenta: '#EEE5E9',     // Light pink/beige - soft accent
     blue: '#3189C0',        // Blue - primary interactive color
     brightBlue: '#4BA3D4',  // Lighter blue - highlights
-    green: '#68A357',       // Green for success states
-    red: '#CC2936',         // Red/Crimson for errors
+    green: '#545C52',       // Dark gray/green for success states
+    red: '#98E2C6',         // Mint green (replaces red) for errors
   },
 
   // Semantic colors
   semantic: {
-    success: '#68A357',     // Green for success
+    success: '#545C52',     // Dark gray/green for success
     warning: '#F1BF98',     // Peach for warnings
-    error: '#CC2936',       // Red for errors
+    error: '#98E2C6',       // Mint green (replaces red) for errors
     info: '#3189C0',        // Blue for info
   },
 
   // Memory-related colors
   memory: {
-    increase: '#CC2936',    // Red for memory increases
-    decrease: '#68A357',    // Green for decreases
+    increase: '#FF6B6B',    // Red for memory increases (positive difference)
+    decrease: '#98E2C6',    // Mint green for decreases (negative difference)
     absolute: '#3189C0',    // Blue for absolute values
   },
 
@@ -69,26 +69,26 @@ export const lightColors = {
   // Primary colors - from Coolors palette (adjusted for light mode)
   primary: {
     yellow: '#D4A578',      // Darker peach for better contrast
-    cyan: '#4F7A3F',        // Darker green
+    cyan: '#6BC49F',        // Darker mint green
     magenta: '#B8A8B0',      // Darker pink/beige
     blue: '#256A9A',        // Darker blue
     brightBlue: '#3189C0',  // Original blue for highlights
-    green: '#4F7A3F',       // Darker green for success
-    red: '#A81F2A',         // Darker red for errors
+    green: '#3D443B',       // Darker gray/green for success
+    red: '#6BC49F',         // Darker mint green (replaces red) for errors
   },
 
   // Semantic colors
   semantic: {
-    success: '#4F7A3F',     // Darker green for success
+    success: '#3D443B',     // Darker gray/green for success
     warning: '#D4A578',     // Darker peach for warnings
-    error: '#A81F2A',       // Darker red for errors
+    error: '#6BC49F',       // Darker mint green (replaces red) for errors
     info: '#256A9A',        // Darker blue for info
   },
 
   // Memory-related colors
   memory: {
-    increase: '#A81F2A',    // Darker red for increases
-    decrease: '#4F7A3F',    // Darker green for decreases
+    increase: '#E74C3C',    // Red for memory increases (positive difference)
+    decrease: '#6BC49F',    // Mint green for decreases (negative difference)
     absolute: '#256A9A',    // Darker blue for absolute values
   },
 

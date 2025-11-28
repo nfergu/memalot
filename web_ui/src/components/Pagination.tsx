@@ -48,7 +48,7 @@ export const Pagination: React.FC<PaginationProps> = ({
       fontWeight: theme.typography.weights.medium,
       color: theme.colors.text.primary,
       backgroundColor: theme.colors.background.tertiary,
-      border: `1px solid ${theme.colors.border.subtle}`,
+      border: '1px solid #FFFFFF',
       borderRadius: theme.radii.sm,
       cursor: 'pointer',
       transition: theme.transitions.fast,

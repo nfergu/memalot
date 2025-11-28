@@ -147,13 +147,26 @@ export const App: React.FC = () => {
     setObjectDetailsError(null);
   };
 
+  const handleGoHome = () => {
+    setSelectedReportId(null);
+    setIterations([]);
+    setLoadingIterations(false);
+    setIterationsError(null);
+    setSelectedIterationDetails(null);
+    setLoadingIterationDetails(false);
+    setIterationDetailsError(null);
+    setSelectedObjectDetails(null);
+    setLoadingObjectDetails(false);
+    setObjectDetailsError(null);
+  };
+
   useEffect(() => {
     loadReports();
   }, []);
 
   return (
     <div style={styles.app}>
-      <Header />
+      <Header onLogoClick={handleGoHome} />
       <div style={styles.container}>
         <div style={styles.content}>
           {loading && <LoadingSpinner />}
@@ -178,7 +191,7 @@ export const App: React.FC = () => {
                   onRetry={() => handleReportClick(selectedReportId)}
                 />
               )}
-              {!loadingIterations && !iterationsError && iterations.length > 0 && (
+              {!loadingIterations && !iterationsError && (
                 <IterationsList
                   reportId={selectedReportId}
                   iterations={iterations}

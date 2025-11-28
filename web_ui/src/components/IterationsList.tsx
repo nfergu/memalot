@@ -56,7 +56,7 @@ export const IterationsList: React.FC<IterationsListProps> = ({
     header: {
       padding: theme.spacing.lg,
       backgroundColor: theme.colors.background.secondary,
-      borderBottom: `2px solid ${theme.colors.border.default}`,
+      borderBottom: `1px solid ${theme.colors.primary.blue}`,
       display: 'flex' as const,
       justifyContent: 'space-between' as const,
       alignItems: 'center' as const,
@@ -76,7 +76,7 @@ export const IterationsList: React.FC<IterationsListProps> = ({
     closeButton: {
       padding: `${theme.spacing.sm} ${theme.spacing.md}`,
       backgroundColor: theme.colors.background.tertiary,
-      border: `1px solid ${theme.colors.border.default}`,
+      border: '1px solid #FFFFFF',
       borderRadius: theme.radii.md,
       color: theme.colors.text.primary,
       fontSize: theme.typography.sizes.sm,
@@ -86,6 +86,7 @@ export const IterationsList: React.FC<IterationsListProps> = ({
     },
     closeButtonHover: {
       backgroundColor: theme.colors.background.hover,
+      borderColor: theme.colors.border.default,
     },
     tableContainer: {
       overflowX: 'auto' as const,
@@ -99,7 +100,7 @@ export const IterationsList: React.FC<IterationsListProps> = ({
     },
     thead: {
       backgroundColor: theme.colors.table.headerBackground,
-      borderBottom: `2px solid ${theme.colors.border.default}`,
+      borderBottom: `1px solid ${theme.colors.primary.blue}`,
     },
     th: {
       padding: theme.spacing.md,
@@ -146,6 +147,14 @@ export const IterationsList: React.FC<IterationsListProps> = ({
     tdLeaked: {
       color: theme.colors.primary.red,
     },
+    emptyState: {
+      padding: theme.spacing.xl,
+      textAlign: 'center' as const,
+      color: theme.colors.text.secondary,
+      fontSize: theme.typography.sizes.base,
+      backgroundColor: theme.colors.background.card,
+      fontFamily: theme.typography.fonts.body,
+    },
   };
 
   const [hoveredClose, setHoveredClose] = React.useState(false);
@@ -169,63 +178,77 @@ export const IterationsList: React.FC<IterationsListProps> = ({
           Close
         </button>
       </div>
-      <div style={styles.tableContainer}>
-        <table style={styles.table}>
-          <thead style={styles.thead}>
-            <tr>
-              <th style={{ ...styles.th, width: '10%' }}>Iteration</th>
-              <th style={{ ...styles.th, width: '20%' }}>Start Time</th>
-              <th style={{ ...styles.th, width: '20%' }}>End Time</th>
-              <th style={{ ...styles.th, ...styles.thRight, width: '25%' }}>Memory Usage</th>
-              <th style={{ ...styles.th, ...styles.thRight, width: '25%' }}>Leaked Objects</th>
-            </tr>
-          </thead>
-          <tbody style={styles.tbody}>
-            {iterations.map((iteration) => {
-              const memoryUsage = iteration.memoryUsage;
-              const memoryText = formatBytes(memoryUsage.currentRssBytes);
-              const memoryDiff = memoryUsage.currentRssDiff
-                ? ` (${memoryUsage.currentRssDiff >= 0 ? '+' : ''}${formatBytes(memoryUsage.currentRssDiff)})`
-                : '';
+      {iterations.length === 0 ? (
+        <div style={styles.emptyState}>
+          No iterations in this report
+        </div>
+      ) : (
+        <div style={styles.tableContainer}>
+          <table style={styles.table}>
+            <thead style={styles.thead}>
+              <tr>
+                <th style={{ ...styles.th, width: '10%' }}>Iteration</th>
+                <th style={{ ...styles.th, width: '20%' }}>Start Time</th>
+                <th style={{ ...styles.th, width: '20%' }}>End Time</th>
+                <th style={{ ...styles.th, ...styles.thRight, width: '25%' }}>Memory Usage</th>
+                <th style={{ ...styles.th, ...styles.thRight, width: '25%' }}>Leaked Objects</th>
+              </tr>
+            </thead>
+            <tbody style={styles.tbody}>
+              {iterations.map((iteration) => {
+                const memoryUsage = iteration.memoryUsage;
+                const memoryText = formatBytes(memoryUsage.currentRssBytes);
+                const memoryDiffValue = memoryUsage.currentRssDiff;
+                const memoryDiffText = memoryDiffValue
+                  ? ` (${memoryDiffValue >= 0 ? '+' : ''}${formatBytes(memoryDiffValue)})`
+                  : '';
+                const memoryDiffColor = memoryDiffValue !== null
+                  ? (memoryDiffValue >= 0 ? theme.colors.memory.increase : theme.colors.memory.decrease)
+                  : null;
 
-              return (
-                <tr
-                  key={iteration.iterationNumber}
-                  style={styles.tr}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onIterationClick(reportId, iteration.iterationNumber);
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = theme.colors.table.rowHover;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = '';
-                  }}
-                >
-                  <td style={{ ...styles.td, ...styles.tdMono, ...styles.tdNumber }}>
-                    {iteration.iterationNumber}
-                  </td>
-                  <td style={{ ...styles.td, ...styles.tdMono }}>
-                    {formatDateTime(iteration.startTime)}
-                  </td>
-                  <td style={{ ...styles.td, ...styles.tdMono }}>
-                    {formatDateTime(iteration.endTime)}
-                  </td>
-                  <td style={{ ...styles.td, ...styles.tdRight, ...styles.tdMemory }}>
-                    {memoryText}{memoryDiff}
-                  </td>
-                  <td style={{ ...styles.td, ...styles.tdRight, ...styles.tdLeaked }}>
-                    {iteration.totalLeakedObjects}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                return (
+                  <tr
+                    key={iteration.iterationNumber}
+                    style={styles.tr}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onIterationClick(reportId, iteration.iterationNumber);
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = theme.colors.table.rowHover;
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = '';
+                    }}
+                  >
+                    <td style={{ ...styles.td, ...styles.tdMono, ...styles.tdNumber }}>
+                      {iteration.iterationNumber}
+                    </td>
+                    <td style={{ ...styles.td, ...styles.tdMono }}>
+                      {formatDateTime(iteration.startTime)}
+                    </td>
+                    <td style={{ ...styles.td, ...styles.tdMono }}>
+                      {formatDateTime(iteration.endTime)}
+                    </td>
+                    <td style={{ ...styles.td, ...styles.tdRight, ...styles.tdMemory }}>
+                      {memoryText}
+                      {memoryDiffText && (
+                        <span style={{ color: memoryDiffColor || undefined }}>
+                          {memoryDiffText}
+                        </span>
+                      )}
+                    </td>
+                    <td style={{ ...styles.td, ...styles.tdRight, ...styles.tdLeaked }}>
+                      {iteration.totalLeakedObjects}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };
-

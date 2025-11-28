@@ -61,7 +61,7 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
     header: {
       padding: theme.spacing.lg,
       backgroundColor: theme.colors.background.secondary,
-      borderBottom: `2px solid ${theme.colors.border.default}`,
+      borderBottom: `1px solid ${theme.colors.primary.blue}`,
       display: 'flex' as const,
       justifyContent: 'space-between' as const,
       alignItems: 'center' as const,
@@ -81,7 +81,7 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
     closeButton: {
       padding: `${theme.spacing.sm} ${theme.spacing.md}`,
       backgroundColor: theme.colors.background.tertiary,
-      border: `1px solid ${theme.colors.border.default}`,
+      border: '1px solid #FFFFFF',
       borderRadius: theme.radii.md,
       color: theme.colors.text.primary,
       fontSize: theme.typography.sizes.sm,
@@ -91,6 +91,7 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
     },
     closeButtonHover: {
       backgroundColor: theme.colors.background.hover,
+      borderColor: theme.colors.border.default,
     },
     content: {
       padding: theme.spacing.lg,
@@ -114,8 +115,9 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
     },
     memoryRow: {
       display: 'flex' as const,
-      justifyContent: 'space-between' as const,
+      justifyContent: 'flex-start' as const,
       marginBottom: theme.spacing.xs,
+      gap: theme.spacing.sm,
     },
     memoryLabel: {
       color: theme.colors.text.secondary,
@@ -142,7 +144,7 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
     },
     thead: {
       backgroundColor: theme.colors.table.headerBackground,
-      borderBottom: `2px solid ${theme.colors.border.default}`,
+      borderBottom: `1px solid ${theme.colors.primary.blue}`,
     },
     th: {
       padding: theme.spacing.md,
@@ -162,6 +164,11 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
     tr: {
       borderBottom: `1px solid ${theme.colors.table.border}`,
       cursor: onObjectClick ? 'pointer' as const : 'default' as const,
+      transition: theme.transitions.fast,
+    },
+    trNoPointer: {
+      borderBottom: `1px solid ${theme.colors.table.border}`,
+      cursor: 'default' as const,
       transition: theme.transitions.fast,
     },
     trHover: {
@@ -197,10 +204,6 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
       overflow: 'hidden' as const,
       textOverflow: 'ellipsis' as const,
       whiteSpace: 'nowrap' as const,
-    },
-    referrerStatus: {
-      fontSize: theme.typography.sizes.xs,
-      color: theme.colors.text.secondary,
     },
   };
 
@@ -240,13 +243,19 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
               <span style={{ ...styles.memoryValue, ...styles.memoryValueBytes }}>
                 {formatBytes(memoryUsage.currentRssBytes)}
                 {memoryUsage.currentRssDiff !== null && (
-                  <span> ({memoryUsage.currentRssDiff >= 0 ? '+' : ''}{formatBytes(memoryUsage.currentRssDiff)})</span>
+                  <span style={{
+                    color: memoryUsage.currentRssDiff >= 0
+                      ? theme.colors.memory.increase
+                      : theme.colors.memory.decrease
+                  }}>
+                    {' '}({memoryUsage.currentRssDiff >= 0 ? '+' : ''}{formatBytes(memoryUsage.currentRssDiff)})
+                  </span>
                 )}
               </span>
             </div>
             <div style={styles.memoryRow}>
               <span style={styles.memoryLabel}>System Memory Used:</span>
-              <span style={{ ...styles.memoryValue, ...styles.memoryValuePercent }}>
+              <span style={{ ...styles.memoryValue, color: '#F1BF98' }}>
                 {memoryUsage.systemPercentUsed.toFixed(2)}%
               </span>
             </div>
@@ -256,7 +265,13 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
                 <span style={{ ...styles.memoryValue, ...styles.memoryValueBytes }}>
                   {formatBytes(memoryUsage.peakRssBytes)}
                   {memoryUsage.peakRssDiff !== null && (
-                    <span> ({memoryUsage.peakRssDiff >= 0 ? '+' : ''}{formatBytes(memoryUsage.peakRssDiff)})</span>
+                    <span style={{
+                      color: memoryUsage.peakRssDiff >= 0
+                        ? theme.colors.memory.increase
+                        : theme.colors.memory.decrease
+                    }}>
+                      {' '}({memoryUsage.peakRssDiff >= 0 ? '+' : ''}{formatBytes(memoryUsage.peakRssDiff)})
+                    </span>
                   )}
                 </span>
               </div>
@@ -279,7 +294,7 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
                 </thead>
                 <tbody style={styles.tbody}>
                   {iterationDetails.leakSummary.typeSummaries.map((typeSummary, index) => (
-                    <tr key={index} style={styles.tr}>
+                    <tr key={index} style={styles.trNoPointer}>
                       <td style={{ ...styles.td, ...styles.tdMono }}>
                         {typeSummary.objectType}
                       </td>
@@ -310,8 +325,7 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
                     <th style={{ ...styles.th, width: '20%' }}>Type</th>
                     <th style={{ ...styles.th, width: '10%' }}>ID</th>
                     <th style={{ ...styles.th, ...styles.thRight, width: '20%' }}>Deep Size</th>
-                    <th style={{ ...styles.th, width: '15%' }}>Referrers</th>
-                    <th style={{ ...styles.th, width: '35%' }}>String Representation</th>
+                    <th style={{ ...styles.th, width: '50%' }}>String Representation</th>
                   </tr>
                 </thead>
                 <tbody style={styles.tbody}>
@@ -349,15 +363,6 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
                         {formatSize(objDetails.deepSizeBytes)}
                       </td>
                       <td style={styles.td}>
-                        {objDetails.referrersChecked ? (
-                          <span style={styles.referrerStatus}>
-                            {objDetails.hasReferrers ? 'Yes' : 'No'}
-                          </span>
-                        ) : (
-                          <span style={styles.referrerStatus}>Not checked</span>
-                        )}
-                      </td>
-                      <td style={styles.td}>
                         <div style={styles.objectStr} title={objDetails.objectStr}>
                           {objDetails.objectStr}
                         </div>
@@ -383,4 +388,3 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
     </div>
   );
 };
-

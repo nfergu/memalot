@@ -23,26 +23,32 @@ interface TreeNode {
 // Custom icons for the tree view
 const ExpandIcon: React.FC = () => (
   <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M4.5 3L7.5 6L4.5 9" stroke="#3189C0" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    <path d="M4.5 3L7.5 6L4.5 9" stroke="#98E2C6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
   </svg>
 );
 
 const CollapseIcon: React.FC = () => (
   <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M3 4.5L6 7.5L9 4.5" stroke="#3189C0" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    <path d="M3 4.5L6 7.5L9 4.5" stroke="#98E2C6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
   </svg>
 );
 
 const FolderIcon: React.FC = () => (
   <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M2 3.5H5.5L7 5H12V11.5H2V3.5Z" stroke="#4BA3D4" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    {/* List icon - horizontal lines representing list items */}
+    <circle cx="2.5" cy="3.5" r="0.8" fill="#98E2C6"/>
+    <path d="M4.5 3.5H11.5" stroke="#98E2C6" strokeWidth="1.2" strokeLinecap="round"/>
+    <circle cx="2.5" cy="7" r="0.8" fill="#98E2C6"/>
+    <path d="M4.5 7H11.5" stroke="#98E2C6" strokeWidth="1.2" strokeLinecap="round"/>
+    <circle cx="2.5" cy="10.5" r="0.8" fill="#98E2C6"/>
+    <path d="M4.5 10.5H11.5" stroke="#98E2C6" strokeWidth="1.2" strokeLinecap="round"/>
   </svg>
 );
 
 const FileIcon: React.FC = () => (
-  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M3.5 2H8.5L10.5 4V12H3.5V2Z" stroke="#68A357" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-    <path d="M8.5 2V4H10.5" stroke="#68A357" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Hexagon icon - from Flaticon hexagon icon (outline style) */}
+    <path d="M12,24c-.5,0-1-.12-1.46-.37l-7.97-4.27c-.98-.52-1.58-1.54-1.58-2.64V7.26c0-1.11,.61-2.12,1.59-2.65L10.55,.36c.91-.49,1.99-.49,2.9,0l7.96,4.25c.98,.52,1.59,1.54,1.59,2.65v9.46c0,1.11-.61,2.12-1.58,2.64l-7.96,4.27c-.46,.24-.96,.37-1.46,.37Zm0-22c-.17,0-.35,.04-.51,.13L3.53,6.38c-.33,.17-.53,.51-.53,.88v9.46c0,.37,.2,.71,.53,.88l7.97,4.27c.32,.17,.7,.17,1.02,0l7.96-4.27c.33-.17,.53-.51,.53-.88V7.26c0-.37-.2-.71-.53-.88h0L12.51,2.13c-.16-.08-.33-.13-.51-.13Z" fill="#98E2C6"/>
   </svg>
 );
 
@@ -228,7 +234,7 @@ export const ObjectDetails: React.FC<ObjectDetailsProps> = ({
     closeButton: {
       padding: `${theme.spacing.sm} ${theme.spacing.md}`,
       backgroundColor: theme.colors.background.tertiary,
-      border: `1px solid ${theme.colors.border.default}`,
+      border: '1px solid #FFFFFF',
       borderRadius: theme.radii.md,
       color: theme.colors.text.primary,
       fontSize: theme.typography.sizes.sm,
@@ -238,6 +244,7 @@ export const ObjectDetails: React.FC<ObjectDetailsProps> = ({
     },
     closeButtonHover: {
       backgroundColor: theme.colors.background.hover,
+      borderColor: theme.colors.border.default,
     },
     content: {
       padding: theme.spacing.lg,
@@ -262,10 +269,12 @@ export const ObjectDetails: React.FC<ObjectDetailsProps> = ({
       color: theme.colors.text.secondary,
       minWidth: '150px',
       marginRight: theme.spacing.md,
+      fontSize: theme.typography.sizes.sm,
     },
     detailValue: {
       color: theme.colors.text.primary,
       flex: 1,
+      fontSize: theme.typography.sizes.sm,
     },
     detailValueMono: {
       fontFamily: theme.typography.fonts.mono,
@@ -273,7 +282,7 @@ export const ObjectDetails: React.FC<ObjectDetailsProps> = ({
     },
     objectStr: {
       fontFamily: theme.typography.fonts.mono,
-      fontSize: theme.typography.sizes.sm,
+      fontSize: theme.typography.sizes.xs,
       color: theme.colors.text.secondary,
       backgroundColor: theme.colors.background.secondary,
       padding: theme.spacing.md,
@@ -282,6 +291,13 @@ export const ObjectDetails: React.FC<ObjectDetailsProps> = ({
       wordBreak: 'break-word' as const,
       maxHeight: '300px',
       overflowY: 'auto' as const,
+      marginTop: theme.spacing.xs,
+    },
+    stringRepRow: {
+      display: 'flex' as const,
+      flexDirection: 'column' as const,
+      marginBottom: theme.spacing.sm,
+      fontFamily: theme.typography.fonts.body,
     },
     treeContainer: {
       backgroundColor: theme.colors.background.secondary,
@@ -368,15 +384,13 @@ export const ObjectDetails: React.FC<ObjectDetailsProps> = ({
           </div>
           <div style={styles.detailRow}>
             <div style={styles.detailLabel}>Deep Size:</div>
-            <div style={styles.detailValue}>
+            <div style={{ ...styles.detailValue, color: '#F1BF98' }}>
               {formatSize(objectDetails.deepSizeBytes)}
             </div>
           </div>
-          <div style={styles.detailRow}>
+          <div style={styles.stringRepRow}>
             <div style={styles.detailLabel}>String Representation:</div>
-            <div style={styles.detailValue}>
-              <div style={styles.objectStr}>{objectDetails.objectStr}</div>
-            </div>
+            <div style={styles.objectStr}>{objectDetails.objectStr}</div>
           </div>
         </div>
 

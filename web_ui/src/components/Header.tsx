@@ -5,7 +5,11 @@
 import React from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  onLogoClick?: () => void;
+}
+
+export const Header: React.FC<HeaderProps> = ({ onLogoClick }) => {
   const { theme } = useTheme();
 
   const styles = {
@@ -30,6 +34,7 @@ export const Header: React.FC = () => {
       height: '48px',
       width: 'auto',
       display: 'block',
+      cursor: onLogoClick ? 'pointer' as const : 'default' as const,
     },
     titleContainer: {
       display: 'flex',
@@ -60,6 +65,7 @@ export const Header: React.FC = () => {
               src="/logo.png" 
               alt="Memalot Logo" 
               style={styles.logo}
+              onClick={onLogoClick}
             />
           </div>
         </div>
