@@ -1,5 +1,5 @@
 """
-A FastAPI web server that serves the Memalot report data via REST API.
+A FastAPI web server that serves the Memalot report data via a REST API.
 """
 
 import os
@@ -47,22 +47,6 @@ class HealthResponse(BaseModel):
     status: str
 
 
-def _get_static_dir() -> Path | None:
-    """
-    Gets the directory containing the built web UI static files.
-
-    Returns:
-        The path to the static directory, or None if it doesn't exist.
-    """
-    package_dir = Path(__file__).parent
-    static_dir = package_dir / "web_ui_build"
-    
-    if static_dir.exists():
-        return static_dir
-    
-    return None
-
-
 def create_app(report_directory: str | None = None) -> FastAPI:
     """
     Creates and configures a FastAPI application for serving Memalot reports.
@@ -87,7 +71,9 @@ def create_app(report_directory: str | None = None) -> FastAPI:
         allow_headers=["*"],
     )
 
-    reader = get_report_reader(report_directory=Path(report_directory) if report_directory else None)
+    reader = get_report_reader(
+        report_directory=Path(report_directory) if report_directory else None
+    )
 
     @app.get("/api/reports", response_model=ReportsListResponse)
     def list_reports(
@@ -149,39 +135,43 @@ def create_app(report_directory: str | None = None) -> FastAPI:
     if static_dir:
         # Mount static files
         app.mount("/static", StaticFiles(directory=str(static_dir / "static")), name="static")
-        
+
         # Serve index.html for the root and any non-API routes
         @app.get("/")
         async def serve_root() -> FileResponse:
             return FileResponse(str(static_dir / "index.html"))
-        
+
         @app.get("/{full_path:path}")
         async def serve_spa(full_path: str) -> FileResponse:
             # Don't intercept API routes
             if full_path.startswith("api/"):
                 return FileResponse(str(static_dir / "index.html"))
-            
+
             # Try to serve the requested file
             file_path = static_dir / full_path
             if file_path.is_file():
                 return FileResponse(str(file_path))
-            
+
             # Otherwise serve index.html for client-side routing
             return FileResponse(str(static_dir / "index.html"))
 
     return app
 
 
-def start_server(
-    host: str = "127.0.0.1", port: int = 8080, report_directory: str | None = None
-) -> None:
+def _get_static_dir() -> Path:
+    """
+    Gets the directory containing the built web UI static files, or None if the files
+    are not available.
+    """
+    package_dir = Path(__file__).parent
+    static_dir = package_dir / "web_ui_build"
+    if not static_dir.exists():
+        raise RuntimeError("Web UI static files not found.")
+
+
+def start_server(host: str, port: int = 8080, report_directory: str | None = None) -> None:
     """
     Starts the FastAPI web server using uvicorn.
-
-    Args:
-        host: The host to bind to.
-        port: The port to bind to.
-        report_directory: The directory containing report data. If None, uses the default directory.
     """
     import uvicorn
 
@@ -191,4 +181,3 @@ def start_server(
 
 if __name__ == "__main__":
     start_server()
-

@@ -5,6 +5,9 @@ CLI tool for listing memory reports.
 
 import argparse
 import sys
+import threading
+import time
+import webbrowser
 from pathlib import Path
 from typing import List
 
@@ -148,39 +151,31 @@ def _display_reports(summaries: List[ReportSummary], force_terminal: bool | None
     console.print(table)
 
 
-def _start_web_server(host: str = "127.0.0.1", port: int = 8080, report_directory: str | None = None) -> None:
+def _start_web_server(
+    host: str = "127.0.0.1", port: int = 8393, report_directory: str | None = None
+) -> None:
     """
     Start the web server for viewing reports.
-
-    Args:
-        host: The host to bind to.
-        port: The port to bind to.
-        report_directory: The directory to search for reports. If None, the
-            default directory will be used.
     """
     try:
         from memalot.web_server import start_server
     except ImportError:
-        print("Error: FastAPI and uvicorn are required to run the web server.")
+        print("Error: Extra dependencies are required to run the web server.")
         print("Please install them with: pip install memalot[web]")
         sys.exit(1)
 
-    import webbrowser
-    import threading
-    
     url = f"http://{host}:{port}"
     print(f"Starting Memalot web server on {url}")
     print(f"Opening browser...")
-    
+
     # Open browser after a short delay to let the server start
     def open_browser() -> None:
-        import time
-        time.sleep(1.5)
+        time.sleep(2.0)
         webbrowser.open(url)
-    
+
     browser_thread = threading.Thread(target=open_browser, daemon=True)
     browser_thread.start()
-    
+
     start_server(host=host, port=port, report_directory=report_directory)
 
 
