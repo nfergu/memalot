@@ -152,7 +152,7 @@ def _display_reports(summaries: List[ReportSummary], force_terminal: bool | None
 
 
 def _start_web_server(
-    host: str = "127.0.0.1", port: int = 8393, report_directory: str | None = None
+    host: str = "127.0.0.1", port: int = 8080, report_directory: str | None = None
 ) -> None:
     """
     Start the web server for viewing reports.

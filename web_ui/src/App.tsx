@@ -5,10 +5,12 @@
 import React, { useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { ReportsTable } from './components/ReportsTable';
+import { IterationsList } from './components/IterationsList';
+import { IterationSummary } from './components/IterationSummary';
 import { LoadingSpinner } from './components/LoadingSpinner';
 import { ErrorMessage } from './components/ErrorMessage';
-import { fetchReports } from './services/api';
-import { ReportSummary } from './types/Report';
+import { fetchReports, fetchReportIterations, fetchIterationDetails } from './services/api';
+import { ReportSummary, ReportIteration, IterationDetails } from './types/Report';
 import { useTheme } from './contexts/ThemeContext';
 
 export const App: React.FC = () => {
@@ -42,6 +44,13 @@ export const App: React.FC = () => {
   const [totalPages, setTotalPages] = useState<number>(1);
   const [total, setTotal] = useState<number>(0);
   const [pageSize] = useState<number>(30);
+  const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
+  const [iterations, setIterations] = useState<ReportIteration[]>([]);
+  const [loadingIterations, setLoadingIterations] = useState<boolean>(false);
+  const [iterationsError, setIterationsError] = useState<string | null>(null);
+  const [selectedIterationDetails, setSelectedIterationDetails] = useState<IterationDetails | null>(null);
+  const [loadingIterationDetails, setLoadingIterationDetails] = useState<boolean>(false);
+  const [iterationDetailsError, setIterationDetailsError] = useState<string | null>(null);
 
   const loadReports = async (page: number = 1) => {
     setLoading(true);
@@ -65,6 +74,53 @@ export const App: React.FC = () => {
     loadReports(page);
   };
 
+  const handleReportClick = async (reportId: string) => {
+    setSelectedReportId(reportId);
+    setLoadingIterations(true);
+    setIterationsError(null);
+    
+    try {
+      const response = await fetchReportIterations(reportId);
+      setIterations(response.iterations);
+    } catch (err) {
+      setIterationsError(err instanceof Error ? err.message : 'Failed to load iterations');
+    } finally {
+      setLoadingIterations(false);
+    }
+  };
+
+  const handleCloseIterations = () => {
+    setSelectedReportId(null);
+    setIterations([]);
+    setIterationsError(null);
+    setSelectedIterationDetails(null);
+    setIterationDetailsError(null);
+  };
+
+  const handleIterationClick = async (reportId: string, iterationNumber: number) => {
+    setLoadingIterationDetails(true);
+    setIterationDetailsError(null);
+    setSelectedIterationDetails(null); // Clear previous details
+    // Ensure selectedReportId is set
+    if (!selectedReportId) {
+      setSelectedReportId(reportId);
+    }
+    
+    try {
+      const details = await fetchIterationDetails(reportId, iterationNumber);
+      setSelectedIterationDetails(details);
+    } catch (err) {
+      setIterationDetailsError(err instanceof Error ? err.message : 'Failed to load iteration details');
+    } finally {
+      setLoadingIterationDetails(false);
+    }
+  };
+
+  const handleCloseIterationSummary = () => {
+    setSelectedIterationDetails(null);
+    setIterationDetailsError(null);
+  };
+
   useEffect(() => {
     loadReports();
   }, []);
@@ -76,7 +132,7 @@ export const App: React.FC = () => {
         <div style={styles.content}>
           {loading && <LoadingSpinner />}
           {error && <ErrorMessage message={error} onRetry={() => loadReports(currentPage)} />}
-          {!loading && !error && (
+          {!loading && !error && !selectedReportId && (
             <ReportsTable
               reports={reports}
               currentPage={currentPage}
@@ -84,7 +140,48 @@ export const App: React.FC = () => {
               total={total}
               pageSize={pageSize}
               onPageChange={handlePageChange}
+              onReportClick={handleReportClick}
             />
+          )}
+          {selectedReportId && !selectedIterationDetails && (
+            <>
+              {loadingIterations && <LoadingSpinner />}
+              {iterationsError && (
+                <ErrorMessage
+                  message={iterationsError}
+                  onRetry={() => handleReportClick(selectedReportId)}
+                />
+              )}
+              {!loadingIterations && !iterationsError && iterations.length > 0 && (
+                <IterationsList
+                  reportId={selectedReportId}
+                  iterations={iterations}
+                  onClose={handleCloseIterations}
+                  onIterationClick={handleIterationClick}
+                />
+              )}
+            </>
+          )}
+          {selectedReportId && (loadingIterationDetails || selectedIterationDetails) && (
+            <>
+              {loadingIterationDetails && <LoadingSpinner />}
+              {iterationDetailsError && (
+                <ErrorMessage
+                  message={iterationDetailsError}
+                  onRetry={() => {
+                    if (selectedReportId && selectedIterationDetails) {
+                      handleIterationClick(selectedReportId, selectedIterationDetails.iterationNumber);
+                    }
+                  }}
+                />
+              )}
+              {!loadingIterationDetails && !iterationDetailsError && selectedIterationDetails && (
+                <IterationSummary
+                  iterationDetails={selectedIterationDetails}
+                  onClose={handleCloseIterationSummary}
+                />
+              )}
+            </>
           )}
         </div>
       </div>

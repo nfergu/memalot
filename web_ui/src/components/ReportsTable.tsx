@@ -14,6 +14,7 @@ interface ReportsTableProps {
   total: number;
   pageSize: number;
   onPageChange: (page: number) => void;
+  onReportClick: (reportId: string) => void;
 }
 
 export const ReportsTable: React.FC<ReportsTableProps> = ({
@@ -23,6 +24,7 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
   total,
   pageSize,
   onPageChange,
+  onReportClick,
 }) => {
   const { theme } = useTheme();
   const [hoveredRow, setHoveredRow] = React.useState<number | null>(null);
@@ -64,6 +66,7 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
     tr: {
       borderBottom: `1px solid ${theme.colors.table.border}`,
       transition: theme.transitions.fast,
+      cursor: 'pointer' as const,
     },
     trHover: {
       backgroundColor: theme.colors.table.rowHover,
@@ -153,6 +156,7 @@ export const ReportsTable: React.FC<ReportsTableProps> = ({
                 }}
                 onMouseEnter={() => setHoveredRow(index)}
                 onMouseLeave={() => setHoveredRow(null)}
+                onClick={() => onReportClick(report.reportId)}
               >
                 <td style={{ ...styles.td, ...styles.tdMono, ...styles.tdReportId }}>
                   {report.reportId}

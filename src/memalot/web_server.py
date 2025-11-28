@@ -6,9 +6,9 @@ import os
 from pathlib import Path
 from typing import List
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -45,6 +45,64 @@ class HealthResponse(BaseModel):
     """
 
     status: str
+
+
+class ReportIterationResponse(BaseModel):
+    """
+    Response model for a single report iteration.
+    """
+
+    iterationNumber: int
+    startTime: str
+    endTime: str
+    memoryUsage: dict
+    totalLeakedObjects: int
+
+
+class IterationsListResponse(BaseModel):
+    """
+    Response model for the list of iterations for a report.
+    """
+
+    reportId: str
+    iterations: List[ReportIterationResponse]
+
+
+class TypeSummaryResponse(BaseModel):
+    """
+    Response model for a type summary.
+    """
+
+    objectType: str
+    count: int
+    shallowSizeBytes: dict | None = None
+
+
+class ObjectDetailsSummaryResponse(BaseModel):
+    """
+    Response model for object details summary (without full referrer graph).
+    """
+
+    objectTypeName: str
+    objectId: int
+    objectStr: str
+    deepSizeBytes: dict
+    referrersChecked: bool
+    hasReferrers: bool
+
+
+class IterationDetailsResponse(BaseModel):
+    """
+    Response model for a single iteration's detailed information.
+    """
+
+    reportId: str
+    iterationNumber: int
+    startTime: str
+    endTime: str
+    memoryUsage: dict
+    leakSummary: dict
+    objectDetailsSummaries: List[ObjectDetailsSummaryResponse]
 
 
 def create_app(report_directory: str | None = None) -> FastAPI:
@@ -118,6 +176,167 @@ def create_app(report_directory: str | None = None) -> FastAPI:
             page=page,
             pageSize=page_size,
             totalPages=total_pages,
+        )
+
+    @app.get("/api/reports/{report_id}/iterations", response_model=IterationsListResponse)
+    def get_report_iterations(report_id: str) -> IterationsListResponse:
+        """
+        Gets all iterations for a specific report.
+
+        Args:
+            report_id: The ID of the report.
+
+        Returns:
+            A response containing all iterations for the report.
+        """
+        try:
+            # First get the summary to know how many iterations exist
+            summaries = reader.get_report_summaries()
+            report_summary = next((s for s in summaries if s.metadata.report_id == report_id), None)
+            if not report_summary:
+                raise HTTPException(status_code=404, detail=f"Report {report_id} not found")
+
+            # Get all iterations - use the actual count from the summary
+            num_iterations = report_summary.iteration_count
+            full_report = reader.get_full_report(report_id, num_iterations=num_iterations)
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+        iteration_list: List[ReportIterationResponse] = []
+        for iteration in full_report.iterations:
+            # Calculate total leaked objects by summing counts from type summaries
+            total_leaked_objects = sum(
+                type_summary.count for type_summary in iteration.leak_summary.type_summaries
+            )
+
+            # Convert memory usage to dict
+            memory_usage_dict = {
+                "currentRssBytes": iteration.memory_usage.current_rss_bytes,
+                "systemPercentUsed": iteration.memory_usage.system_percent_used,
+                "peakRssBytes": iteration.memory_usage.peak_rss_bytes,
+                "currentRssDiff": iteration.memory_usage.current_rss_diff,
+                "peakRssDiff": iteration.memory_usage.peak_rss_diff,
+            }
+
+            iteration_list.append(
+                ReportIterationResponse(
+                    iterationNumber=iteration.iteration_number,
+                    startTime=iteration.start_time.isoformat(),
+                    endTime=iteration.end_time.isoformat(),
+                    memoryUsage=memory_usage_dict,
+                    totalLeakedObjects=total_leaked_objects,
+                )
+            )
+
+        return IterationsListResponse(
+            reportId=report_id,
+            iterations=iteration_list,
+        )
+
+    @app.get(
+        "/api/reports/{report_id}/iterations/{iteration_number}",
+        response_model=IterationDetailsResponse,
+    )
+    def get_iteration_details(report_id: str, iteration_number: int) -> IterationDetailsResponse:
+        """
+        Gets detailed information for a specific iteration of a report.
+
+        Args:
+            report_id: The ID of the report.
+            iteration_number: The iteration number.
+
+        Returns:
+            A response containing detailed information for the iteration.
+        """
+        try:
+            # First get the summary to know how many iterations exist
+            summaries = reader.get_report_summaries()
+            report_summary = next((s for s in summaries if s.metadata.report_id == report_id), None)
+            if not report_summary:
+                raise HTTPException(status_code=404, detail=f"Report {report_id} not found")
+
+            # Get the full report - request all iterations to ensure we get the one we need
+            # (get_full_report returns the most recent num_iterations, so we need all of them)
+            full_report = reader.get_full_report(
+                report_id, num_iterations=report_summary.iteration_count
+            )
+
+            # Find the specific iteration
+            iteration = next(
+                (it for it in full_report.iterations if it.iteration_number == iteration_number),
+                None,
+            )
+            if not iteration:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Iteration {iteration_number} not found for report {report_id}",
+                )
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+        # Convert memory usage to dict
+        memory_usage_dict = {
+            "currentRssBytes": iteration.memory_usage.current_rss_bytes,
+            "systemPercentUsed": iteration.memory_usage.system_percent_used,
+            "peakRssBytes": iteration.memory_usage.peak_rss_bytes,
+            "currentRssDiff": iteration.memory_usage.current_rss_diff,
+            "peakRssDiff": iteration.memory_usage.peak_rss_diff,
+        }
+
+        # Convert leak summary to dict with type summaries
+        type_summaries = []
+        for type_summary in iteration.leak_summary.type_summaries:
+            shallow_size_dict = None
+            if type_summary.shallow_size_bytes is not None:
+                shallow_size_dict = {
+                    "approxSize": type_summary.shallow_size_bytes.approx_size,
+                    "upperBoundKnown": type_summary.shallow_size_bytes.upper_bound_known,
+                    "prefix": type_summary.shallow_size_bytes.prefix,
+                }
+            type_summaries.append(
+                {
+                    "objectType": type_summary.object_type,
+                    "count": type_summary.count,
+                    "shallowSizeBytes": shallow_size_dict,
+                }
+            )
+
+        leak_summary_dict = {
+            "iteration": iteration.leak_summary.iteration,
+            "typeSummaries": type_summaries,
+            "maxTypesInSummary": iteration.leak_summary.max_types_in_summary,
+        }
+
+        # Convert object details to summaries (without full referrer graphs)
+        object_details_summaries = []
+        for obj_details in iteration.object_details_list:
+            deep_size_dict = {
+                "approxSize": obj_details.deep_size_bytes.approx_size,
+                "upperBoundKnown": obj_details.deep_size_bytes.upper_bound_known,
+                "prefix": obj_details.deep_size_bytes.prefix,
+            }
+            has_referrers = (
+                obj_details.referrer_graph is not None and len(obj_details.referrer_graph) > 0
+            )
+            object_details_summaries.append(
+                {
+                    "objectTypeName": obj_details.object_type_name,
+                    "objectId": obj_details.object_id,
+                    "objectStr": obj_details.object_str,
+                    "deepSizeBytes": deep_size_dict,
+                    "referrersChecked": obj_details.referrers_checked,
+                    "hasReferrers": has_referrers,
+                }
+            )
+
+        return IterationDetailsResponse(
+            reportId=report_id,
+            iterationNumber=iteration.iteration_number,
+            startTime=iteration.start_time.isoformat(),
+            endTime=iteration.end_time.isoformat(),
+            memoryUsage=memory_usage_dict,
+            leakSummary=leak_summary_dict,
+            objectDetailsSummaries=object_details_summaries,
         )
 
     @app.get("/api/health", response_model=HealthResponse)
