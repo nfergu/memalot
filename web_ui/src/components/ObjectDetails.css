@@ -3,14 +3,16 @@
  * Overrides rstree-ui default styles to match the dark theme.
  */
 
-/* Override rstree-ui styles to match dark theme - target all elements within the tree */
-.rstree-dark-theme,
-.rstree-dark-theme * {
-  color: #EEE5E9 !important;
-}
-
+/* Override rstree-ui styles to match dark theme - be careful not to break layout */
 .rstree-dark-theme {
   background-color: transparent !important;
+  color: #EEE5E9 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* Apply font-family to all text elements in the tree, but exclude SVG and structural elements */
+.rstree-dark-theme *:not(svg):not(svg *) {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
 }
 
 /* Tree node styles - use attribute selectors to catch various class name patterns */
@@ -21,39 +23,130 @@
   color: #EEE5E9 !important;
 }
 
-.rstree-dark-theme [class*="tree-node"]:hover,
-.rstree-dark-theme [class*="node"]:hover,
-.rstree-dark-theme [class*="item"]:hover {
-  background-color: rgba(53, 48, 53, 0.5) !important;
+.rstree-dark-theme [class*="tree-node"]:hover:not(.rstree-memalot-nodes),
+.rstree-dark-theme [class*="node"]:hover:not(.rstree-memalot-nodes),
+.rstree-dark-theme [class*="item"]:hover:not(.rstree-memalot-nodes) {
+  background-color: rgba(49, 137, 192, 0.15) !important; /* Blue hover to match theme */
+}
+
+/* Blue tree line styling - target SVG elements directly */
+.rstree-dark-theme svg line,
+.rstree-dark-theme svg path {
+  display: block !important;
+  visibility: visible !important;
+  stroke: #3189C0 !important; /* Primary blue */
+  stroke-width: 2px !important;
+  opacity: 0.9 !important;
+  fill: none !important;
+  transition: stroke 0.2s ease, opacity 0.2s ease !important;
+}
+
+/* Ensure tree line SVG containers are visible */
+.rstree-dark-theme svg[class*="line"],
+.rstree-dark-theme svg[class*="connector"],
+.rstree-dark-theme [class*="tree-line"] svg,
+.rstree-dark-theme [class*="connector"] svg {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Apply blue class styling to tree lines - target all possible selectors */
+.rstree-blue,
+.rstree-blue line,
+.rstree-blue path,
+.rstree-dark-theme .rstree-blue,
+.rstree-dark-theme .rstree-blue line,
+.rstree-dark-theme .rstree-blue path,
+.rstree-dark-theme [class*="rstree-blue"] line,
+.rstree-dark-theme [class*="rstree-blue"] path {
+  display: block !important;
+  visibility: visible !important;
+  stroke: #3189C0 !important; /* Primary blue */
+  stroke-width: 2px !important;
+  stroke-dasharray: 5, 5 !important; /* Dashed border effect */
+  opacity: 0.9 !important;
+  fill: none !important;
+}
+
+/* Support Tailwind border-dashed class if used */
+.border-dashed line,
+.border-dashed path,
+.rstree-dark-theme .border-dashed line,
+.rstree-dark-theme .border-dashed path {
+  stroke-dasharray: 5, 5 !important; /* Dashed border effect */
+}
+
+.rstree-blue:hover,
+.rstree-blue:hover line,
+.rstree-blue:hover path,
+.rstree-dark-theme .rstree-blue:hover line,
+.rstree-dark-theme .rstree-blue:hover path {
+  stroke: #4BA3D4 !important; /* Bright blue on hover */
+  opacity: 1 !important;
+}
+
+/* Target tree line containers specifically */
+.rstree-dark-theme [class*="tree-line"],
+.rstree-dark-theme [class*="line"],
+.rstree-dark-theme [class*="connector"] {
+  display: block !important;
+  visibility: visible !important;
+}
+
+.rstree-dark-theme [class*="tree-line"] svg,
+.rstree-dark-theme [class*="line"] svg,
+.rstree-dark-theme [class*="connector"] svg {
+  display: block !important;
+  visibility: visible !important;
+}
+
+.rstree-dark-theme [class*="tree-line"] svg line,
+.rstree-dark-theme [class*="tree-line"] svg path,
+.rstree-dark-theme [class*="line"] svg line,
+.rstree-dark-theme [class*="line"] svg path,
+.rstree-dark-theme [class*="connector"] svg line,
+.rstree-dark-theme [class*="connector"] svg path {
+  display: block !important;
+  visibility: visible !important;
+  stroke: #3189C0 !important;
+  stroke-width: 2px !important;
+  opacity: 0.9 !important;
+  fill: none !important;
+}
+
+/* Jazzy tree node styling with theme colors - careful not to break layout */
+.rstree-memalot-nodes {
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.rstree-memalot-nodes:hover {
+  background-color: rgba(49, 137, 192, 0.15) !important; /* Blue hover */
+  color: #4BA3D4 !important; /* Bright blue text */
 }
 
 .rstree-dark-theme [class*="selected"],
 .rstree-dark-theme [class*="active"],
 .rstree-dark-theme [aria-selected="true"] {
-  background-color: rgba(49, 137, 192, 0.2) !important;
-  color: #EEE5E9 !important;
+  background-color: rgba(241, 191, 152, 0.2) !important; /* Yellow/peach selection */
+  color: #F1BF98 !important; /* Yellow/peach text */
 }
 
-/* Tree lines and connectors */
-.rstree-dark-theme [class*="line"],
-.rstree-dark-theme svg line,
-.rstree-dark-theme svg path {
-  stroke: #353035 !important;
+/* Icon colors matching theme - only target icon SVGs, not tree line SVGs */
+.rstree-dark-theme svg:not([class*="line"]):not([class*="connector"]) {
+  color: #3189C0 !important; /* Blue icons */
+  fill: #3189C0 !important;
+  transition: color 0.2s ease, fill 0.2s ease !important;
 }
 
-/* Icons */
-.rstree-dark-theme svg {
-  color: #EEE5E9 !important;
-  fill: #EEE5E9 !important;
+.rstree-memalot-nodes:hover svg:not([class*="line"]):not([class*="connector"]) {
+  color: #4BA3D4 !important; /* Bright blue on hover */
+  fill: #4BA3D4 !important;
 }
 
-.rstree-dark-theme svg path {
-  fill: #EEE5E9 !important;
-}
-
-/* Text and labels */
-.rstree-dark-theme span,
-.rstree-dark-theme div,
-.rstree-dark-theme p {
-  color: #EEE5E9 !important;
+.rstree-dark-theme [class*="selected"] svg:not([class*="line"]):not([class*="connector"]),
+.rstree-dark-theme [class*="active"] svg:not([class*="line"]):not([class*="connector"]),
+.rstree-dark-theme [aria-selected="true"] svg:not([class*="line"]):not([class*="connector"]) {
+  color: #F1BF98 !important; /* Yellow/peach for selected */
+  fill: #F1BF98 !important;
 }

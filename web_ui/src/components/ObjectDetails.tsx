@@ -376,6 +376,8 @@ export const ObjectDetails: React.FC<ObjectDetailsProps> = ({
                 multiSelect={false}
                 checkable={false}
                 className="rstree-dark-theme"
+                treeLineClassName="rstree-blue border-dashed"
+                treeNodeClassName="rstree-memalot-nodes"
               />
             </div>
           )}
