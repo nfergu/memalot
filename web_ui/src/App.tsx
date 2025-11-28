@@ -7,10 +7,11 @@ import { Header } from './components/Header';
 import { ReportsTable } from './components/ReportsTable';
 import { IterationsList } from './components/IterationsList';
 import { IterationSummary } from './components/IterationSummary';
+import { ObjectDetails } from './components/ObjectDetails';
 import { LoadingSpinner } from './components/LoadingSpinner';
 import { ErrorMessage } from './components/ErrorMessage';
-import { fetchReports, fetchReportIterations, fetchIterationDetails } from './services/api';
-import { ReportSummary, ReportIteration, IterationDetails } from './types/Report';
+import { fetchReports, fetchReportIterations, fetchIterationDetails, fetchObjectDetails } from './services/api';
+import { ReportSummary, ReportIteration, IterationDetails, ObjectDetails as ObjectDetailsType } from './types/Report';
 import { useTheme } from './contexts/ThemeContext';
 
 export const App: React.FC = () => {
@@ -51,6 +52,9 @@ export const App: React.FC = () => {
   const [selectedIterationDetails, setSelectedIterationDetails] = useState<IterationDetails | null>(null);
   const [loadingIterationDetails, setLoadingIterationDetails] = useState<boolean>(false);
   const [iterationDetailsError, setIterationDetailsError] = useState<string | null>(null);
+  const [selectedObjectDetails, setSelectedObjectDetails] = useState<ObjectDetailsType | null>(null);
+  const [loadingObjectDetails, setLoadingObjectDetails] = useState<boolean>(false);
+  const [objectDetailsError, setObjectDetailsError] = useState<string | null>(null);
 
   const loadReports = async (page: number = 1) => {
     setLoading(true);
@@ -119,6 +123,28 @@ export const App: React.FC = () => {
   const handleCloseIterationSummary = () => {
     setSelectedIterationDetails(null);
     setIterationDetailsError(null);
+    setSelectedObjectDetails(null);
+    setObjectDetailsError(null);
+  };
+
+  const handleObjectClick = async (reportId: string, iterationNumber: number, objectId: number) => {
+    setLoadingObjectDetails(true);
+    setObjectDetailsError(null);
+    setSelectedObjectDetails(null);
+    
+    try {
+      const details = await fetchObjectDetails(reportId, iterationNumber, objectId);
+      setSelectedObjectDetails(details);
+    } catch (err) {
+      setObjectDetailsError(err instanceof Error ? err.message : 'Failed to load object details');
+    } finally {
+      setLoadingObjectDetails(false);
+    }
+  };
+
+  const handleCloseObjectDetails = () => {
+    setSelectedObjectDetails(null);
+    setObjectDetailsError(null);
   };
 
   useEffect(() => {
@@ -162,7 +188,7 @@ export const App: React.FC = () => {
               )}
             </>
           )}
-          {selectedReportId && (loadingIterationDetails || selectedIterationDetails) && (
+          {selectedReportId && (loadingIterationDetails || selectedIterationDetails) && !selectedObjectDetails && (
             <>
               {loadingIterationDetails && <LoadingSpinner />}
               {iterationDetailsError && (
@@ -179,6 +205,32 @@ export const App: React.FC = () => {
                 <IterationSummary
                   iterationDetails={selectedIterationDetails}
                   onClose={handleCloseIterationSummary}
+                  onObjectClick={handleObjectClick}
+                />
+              )}
+            </>
+          )}
+          {selectedObjectDetails && (
+            <>
+              {loadingObjectDetails && <LoadingSpinner />}
+              {objectDetailsError && (
+                <ErrorMessage
+                  message={objectDetailsError}
+                  onRetry={() => {
+                    if (selectedIterationDetails) {
+                      handleObjectClick(
+                        selectedIterationDetails.reportId,
+                        selectedIterationDetails.iterationNumber,
+                        selectedObjectDetails.objectId
+                      );
+                    }
+                  }}
+                />
+              )}
+              {!loadingObjectDetails && !objectDetailsError && selectedObjectDetails && (
+                <ObjectDetails
+                  objectDetails={selectedObjectDetails}
+                  onClose={handleCloseObjectDetails}
                 />
               )}
             </>

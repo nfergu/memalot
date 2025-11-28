@@ -78,3 +78,27 @@ export interface IterationDetails {
   objectDetailsSummaries: ObjectDetailsSummary[];
 }
 
+export interface ReferrerNode {
+  id: number;
+  name: string;
+  objectId: number;
+  referentIds: number[];
+  isRoot: boolean;
+  isTarget: boolean;
+}
+
+export interface ObjectDetails {
+  reportId: string;
+  iterationNumber: number;
+  objectTypeName: string;
+  objectId: number;
+  objectStr: string;
+  deepSizeBytes: {
+    approxSize: number;
+    upperBoundKnown: boolean;
+    prefix: string;
+  };
+  referrersChecked: boolean;
+  referrerGraph: ReferrerNode[] | null;
+}
+

@@ -9,4 +9,5 @@ export { ErrorMessage } from './ErrorMessage';
 export { Pagination } from './Pagination';
 export { IterationsList } from './IterationsList';
 export { IterationSummary } from './IterationSummary';
+export { ObjectDetails } from './ObjectDetails';
 

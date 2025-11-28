@@ -105,6 +105,34 @@ class IterationDetailsResponse(BaseModel):
     objectDetailsSummaries: List[ObjectDetailsSummaryResponse]
 
 
+class ReferrerNodeResponse(BaseModel):
+    """
+    Response model for a referrer node in the referrer graph.
+    """
+
+    id: int
+    name: str
+    objectId: int
+    referentIds: List[int]
+    isRoot: bool
+    isTarget: bool
+
+
+class ObjectDetailsResponse(BaseModel):
+    """
+    Response model for full object details including referrer graph.
+    """
+
+    reportId: str
+    iterationNumber: int
+    objectTypeName: str
+    objectId: int
+    objectStr: str
+    deepSizeBytes: dict
+    referrersChecked: bool
+    referrerGraph: List[ReferrerNodeResponse] | None = None
+
+
 def create_app(report_directory: str | None = None) -> FastAPI:
     """
     Creates and configures a FastAPI application for serving Memalot reports.
@@ -337,6 +365,98 @@ def create_app(report_directory: str | None = None) -> FastAPI:
             memoryUsage=memory_usage_dict,
             leakSummary=leak_summary_dict,
             objectDetailsSummaries=object_details_summaries,
+        )
+
+    @app.get(
+        "/api/reports/{report_id}/iterations/{iteration_number}/objects/{object_id}",
+        response_model=ObjectDetailsResponse,
+    )
+    def get_object_details(
+        report_id: str, iteration_number: int, object_id: int
+    ) -> ObjectDetailsResponse:
+        """
+        Gets full details for a specific object in an iteration, including referrer graph.
+
+        Args:
+            report_id: The ID of the report.
+            iteration_number: The iteration number.
+            object_id: The object ID.
+
+        Returns:
+            A response containing full object details including referrer graph.
+        """
+        try:
+            # First get the summary to know how many iterations exist
+            summaries = reader.get_report_summaries()
+            report_summary = next((s for s in summaries if s.metadata.report_id == report_id), None)
+            if not report_summary:
+                raise HTTPException(status_code=404, detail=f"Report {report_id} not found")
+
+            # Get the full report - request all iterations to ensure we get the one we need
+            full_report = reader.get_full_report(
+                report_id, num_iterations=report_summary.iteration_count
+            )
+
+            # Find the specific iteration
+            iteration = next(
+                (it for it in full_report.iterations if it.iteration_number == iteration_number),
+                None,
+            )
+            if not iteration:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Iteration {iteration_number} not found for report {report_id}",
+                )
+
+            # Find the specific object details
+            obj_details = next(
+                (
+                    obj
+                    for obj in iteration.object_details_list
+                    if obj.object_id == object_id
+                ),
+                None,
+            )
+            if not obj_details:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Object {object_id} not found in iteration {iteration_number} of report {report_id}",
+                )
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+        # Convert deep size to dict
+        deep_size_dict = {
+            "approxSize": obj_details.deep_size_bytes.approx_size,
+            "upperBoundKnown": obj_details.deep_size_bytes.upper_bound_known,
+            "prefix": obj_details.deep_size_bytes.prefix,
+        }
+
+        # Convert referrer graph to list of nodes
+        referrer_nodes = None
+        if obj_details.referrer_graph is not None and len(obj_details.referrer_graph) > 0:
+            referrer_nodes = []
+            for node in obj_details.referrer_graph.graph_nodes:
+                referrer_nodes.append(
+                    ReferrerNodeResponse(
+                        id=node.id,
+                        name=node.name,
+                        objectId=node.object_id,
+                        referentIds=node.referent_ids,
+                        isRoot=node.id in obj_details.referrer_graph.root_ids,
+                        isTarget=node.id in obj_details.referrer_graph.target_ids,
+                    )
+                )
+
+        return ObjectDetailsResponse(
+            reportId=report_id,
+            iterationNumber=iteration_number,
+            objectTypeName=obj_details.object_type_name,
+            objectId=obj_details.object_id,
+            objectStr=obj_details.object_str,
+            deepSizeBytes=deep_size_dict,
+            referrersChecked=obj_details.referrers_checked,
+            referrerGraph=referrer_nodes,
         )
 
     @app.get("/api/health", response_model=HealthResponse)

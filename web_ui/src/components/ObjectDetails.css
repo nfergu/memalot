@@ -1,0 +1,59 @@
+/**
+ * Custom styles for ObjectDetails component, specifically for the referrer tree.
+ * Overrides rstree-ui default styles to match the dark theme.
+ */
+
+/* Override rstree-ui styles to match dark theme - target all elements within the tree */
+.rstree-dark-theme,
+.rstree-dark-theme * {
+  color: #EEE5E9 !important;
+}
+
+.rstree-dark-theme {
+  background-color: transparent !important;
+}
+
+/* Tree node styles - use attribute selectors to catch various class name patterns */
+.rstree-dark-theme [class*="tree-node"],
+.rstree-dark-theme [class*="rstree"],
+.rstree-dark-theme [class*="node"],
+.rstree-dark-theme [class*="item"] {
+  color: #EEE5E9 !important;
+}
+
+.rstree-dark-theme [class*="tree-node"]:hover,
+.rstree-dark-theme [class*="node"]:hover,
+.rstree-dark-theme [class*="item"]:hover {
+  background-color: rgba(53, 48, 53, 0.5) !important;
+}
+
+.rstree-dark-theme [class*="selected"],
+.rstree-dark-theme [class*="active"],
+.rstree-dark-theme [aria-selected="true"] {
+  background-color: rgba(49, 137, 192, 0.2) !important;
+  color: #EEE5E9 !important;
+}
+
+/* Tree lines and connectors */
+.rstree-dark-theme [class*="line"],
+.rstree-dark-theme svg line,
+.rstree-dark-theme svg path {
+  stroke: #353035 !important;
+}
+
+/* Icons */
+.rstree-dark-theme svg {
+  color: #EEE5E9 !important;
+  fill: #EEE5E9 !important;
+}
+
+.rstree-dark-theme svg path {
+  fill: #EEE5E9 !important;
+}
+
+/* Text and labels */
+.rstree-dark-theme span,
+.rstree-dark-theme div,
+.rstree-dark-theme p {
+  color: #EEE5E9 !important;
+}

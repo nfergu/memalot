@@ -2,7 +2,7 @@
  * API service for fetching report data from the backend.
  */
 
-import { ReportsResponse, IterationsListResponse, IterationDetails } from '../types/Report';
+import { ReportsResponse, IterationsListResponse, IterationDetails, ObjectDetails } from '../types/Report';
 
 const API_BASE_URL = '/api';
 
@@ -62,6 +62,31 @@ export async function fetchIterationDetails(
   
   if (!response.ok) {
     throw new Error(`Failed to fetch iteration details: ${response.statusText}`);
+  }
+  
+  return response.json();
+}
+
+/**
+ * Fetches full details for a specific object in an iteration.
+ * 
+ * @param reportId - The ID of the report.
+ * @param iterationNumber - The iteration number.
+ * @param objectId - The object ID.
+ * @returns A promise that resolves to the object details.
+ * @throws An error if the request fails.
+ */
+export async function fetchObjectDetails(
+  reportId: string,
+  iterationNumber: number,
+  objectId: number
+): Promise<ObjectDetails> {
+  const response = await fetch(
+    `${API_BASE_URL}/reports/${reportId}/iterations/${iterationNumber}/objects/${objectId}`
+  );
+  
+  if (!response.ok) {
+    throw new Error(`Failed to fetch object details: ${response.statusText}`);
   }
   
   return response.json();

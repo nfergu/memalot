@@ -9,11 +9,13 @@ import { useTheme } from '../contexts/ThemeContext';
 interface IterationSummaryProps {
   iterationDetails: IterationDetails;
   onClose: () => void;
+  onObjectClick?: (reportId: string, iterationNumber: number, objectId: number) => void;
 }
 
 export const IterationSummary: React.FC<IterationSummaryProps> = ({
   iterationDetails,
   onClose,
+  onObjectClick,
 }) => {
   const { theme } = useTheme();
 
@@ -159,6 +161,11 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
     },
     tr: {
       borderBottom: `1px solid ${theme.colors.table.border}`,
+      cursor: onObjectClick ? 'pointer' as const : 'default' as const,
+      transition: theme.transitions.fast,
+    },
+    trHover: {
+      backgroundColor: theme.colors.table.rowHover,
     },
     td: {
       padding: theme.spacing.md,
@@ -309,7 +316,29 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
                 </thead>
                 <tbody style={styles.tbody}>
                   {iterationDetails.objectDetailsSummaries.map((objDetails, index) => (
-                    <tr key={index} style={styles.tr}>
+                    <tr
+                      key={index}
+                      style={styles.tr}
+                      onClick={() => {
+                        if (onObjectClick) {
+                          onObjectClick(
+                            iterationDetails.reportId,
+                            iterationDetails.iterationNumber,
+                            objDetails.objectId
+                          );
+                        }
+                      }}
+                      onMouseEnter={(e) => {
+                        if (onObjectClick) {
+                          e.currentTarget.style.backgroundColor = theme.colors.table.rowHover;
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (onObjectClick) {
+                          e.currentTarget.style.backgroundColor = '';
+                        }
+                      }}
+                    >
                       <td style={{ ...styles.td, ...styles.tdMono }}>
                         {objDetails.objectTypeName}
                       </td>
