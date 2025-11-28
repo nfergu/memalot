@@ -20,6 +20,32 @@ interface TreeNode {
   children?: TreeNode[];
 }
 
+// Custom icons for the tree view
+const ExpandIcon: React.FC = () => (
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4.5 3L7.5 6L4.5 9" stroke="#3189C0" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+  </svg>
+);
+
+const CollapseIcon: React.FC = () => (
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M3 4.5L6 7.5L9 4.5" stroke="#3189C0" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+  </svg>
+);
+
+const FolderIcon: React.FC = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 3.5H5.5L7 5H12V11.5H2V3.5Z" stroke="#4BA3D4" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+  </svg>
+);
+
+const FileIcon: React.FC = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M3.5 2H8.5L10.5 4V12H3.5V2Z" stroke="#68A357" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    <path d="M8.5 2V4H10.5" stroke="#68A357" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+  </svg>
+);
+
 export const ObjectDetails: React.FC<ObjectDetailsProps> = ({
   objectDetails,
   onClose,
@@ -378,6 +404,10 @@ export const ObjectDetails: React.FC<ObjectDetailsProps> = ({
                 className="rstree-dark-theme"
                 treeLineClassName="rstree-blue border-dashed"
                 treeNodeClassName="rstree-memalot-nodes"
+                expandIcon={<ExpandIcon />}
+                collapseIcon={<CollapseIcon />}
+                folderIcon={<FolderIcon />}
+                fileIcon={<FileIcon />}
               />
             </div>
           )}
