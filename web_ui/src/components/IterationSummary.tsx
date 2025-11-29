@@ -135,6 +135,12 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
     tableContainer: {
       overflowX: 'auto' as const,
     },
+    summaryTableWrapper: {
+      backgroundColor: theme.colors.background.secondary,
+      borderRadius: theme.radii.md,
+      padding: theme.spacing.sm,
+      border: `1px solid ${theme.colors.table.border}`,
+    },
     table: {
       width: '100%',
       tableLayout: 'fixed' as const,
@@ -144,6 +150,12 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
     },
     thead: {
       backgroundColor: theme.colors.table.headerBackground,
+      borderTop: `1px solid ${theme.colors.primary.blue}`,
+      borderBottom: `1px solid ${theme.colors.primary.blue}`,
+    },
+    summaryThead: {
+      backgroundColor: theme.colors.background.tertiary,
+      borderTop: `1px solid ${theme.colors.primary.blue}`,
       borderBottom: `1px solid ${theme.colors.primary.blue}`,
     },
     th: {
@@ -160,6 +172,9 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
     },
     tbody: {
       backgroundColor: theme.colors.background.card,
+    },
+    summaryTbody: {
+      backgroundColor: theme.colors.background.secondary,
     },
     tr: {
       borderBottom: `1px solid ${theme.colors.table.border}`,
@@ -283,33 +298,35 @@ export const IterationSummary: React.FC<IterationSummaryProps> = ({
         {iterationDetails.leakSummary.typeSummaries.length > 0 && (
           <div style={styles.section}>
             <div style={styles.sectionTitle}>Leaked Objects Summary</div>
-            <div style={styles.tableContainer}>
-              <table style={styles.table}>
-                <thead style={styles.thead}>
-                  <tr>
-                    <th style={{ ...styles.th, width: '50%' }}>Object Type</th>
-                    <th style={{ ...styles.th, ...styles.thRight, width: '25%' }}>Count</th>
-                    <th style={{ ...styles.th, ...styles.thRight, width: '25%' }}>Shallow Size</th>
-                  </tr>
-                </thead>
-                <tbody style={styles.tbody}>
-                  {iterationDetails.leakSummary.typeSummaries.map((typeSummary, index) => (
-                    <tr key={index} style={styles.trNoPointer}>
-                      <td style={{ ...styles.td, ...styles.tdMono }}>
-                        {typeSummary.objectType}
-                      </td>
-                      <td style={{ ...styles.td, ...styles.tdRight, ...styles.tdLeaked }}>
-                        {typeSummary.count}
-                      </td>
-                      <td style={{ ...styles.td, ...styles.tdRight, ...styles.tdSize }}>
-                        {typeSummary.shallowSizeBytes
-                          ? formatSize(typeSummary.shallowSizeBytes)
-                          : 'Unknown'}
-                      </td>
+            <div style={styles.summaryTableWrapper}>
+              <div style={styles.tableContainer}>
+                <table style={styles.table}>
+                  <thead style={styles.summaryThead}>
+                    <tr>
+                      <th style={{ ...styles.th, width: '50%' }}>Object Type</th>
+                      <th style={{ ...styles.th, ...styles.thRight, width: '25%' }}>Count</th>
+                      <th style={{ ...styles.th, ...styles.thRight, width: '25%' }}>Shallow Size</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody style={styles.summaryTbody}>
+                    {iterationDetails.leakSummary.typeSummaries.map((typeSummary, index) => (
+                      <tr key={index} style={styles.trNoPointer}>
+                        <td style={{ ...styles.td, ...styles.tdMono }}>
+                          {typeSummary.objectType}
+                        </td>
+                        <td style={{ ...styles.td, ...styles.tdRight, ...styles.tdLeaked }}>
+                          {typeSummary.count}
+                        </td>
+                        <td style={{ ...styles.td, ...styles.tdRight, ...styles.tdSize }}>
+                          {typeSummary.shallowSizeBytes
+                            ? formatSize(typeSummary.shallowSizeBytes)
+                            : 'Unknown'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
