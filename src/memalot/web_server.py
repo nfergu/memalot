@@ -2,13 +2,12 @@
 A FastAPI web server that serves the Memalot report data via a REST API.
 """
 
-import os
 from pathlib import Path
 from typing import List
 
-from fastapi import FastAPI, Query, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -410,11 +409,7 @@ def create_app(report_directory: str | None = None) -> FastAPI:
 
             # Find the specific object details
             obj_details = next(
-                (
-                    obj
-                    for obj in iteration.object_details_list
-                    if obj.object_id == object_id
-                ),
+                (obj for obj in iteration.object_details_list if obj.object_id == object_id),
                 None,
             )
             if not obj_details:
@@ -499,13 +494,16 @@ def create_app(report_directory: str | None = None) -> FastAPI:
 
 def _get_static_dir() -> Path:
     """
-    Gets the directory containing the built web UI static files, or None if the files
-    are not available.
+    Gets the directory containing the built web UI static files.
+
+    Raises:
+        RuntimeError: If the web UI static files directory does not exist.
     """
     package_dir = Path(__file__).parent
     static_dir = package_dir / "web_ui_build"
     if not static_dir.exists():
         raise RuntimeError("Web UI static files not found.")
+    return static_dir
 
 
 def start_server(host: str, port: int = 8080, report_directory: str | None = None) -> None:
