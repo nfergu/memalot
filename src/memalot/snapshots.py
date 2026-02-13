@@ -206,7 +206,9 @@ class MemalotUsageSnapshot:
         self,
         object_getter: ObjectGetter,
         filter_condition: Callable[[Any], bool] | None,
+        include_memalot_objects: bool = False,
     ) -> None:
+        self._include_memalot_objects = include_memalot_objects
         objects = object_getter.get_objects()
         # We use a WeakValueDictionary here to avoid leaking memory. If an object disappears
         # from the dict then it has been garbage collected. If we later find an object with
@@ -222,7 +224,8 @@ class MemalotUsageSnapshot:
             except TypeError:
                 # Some built-in objects do not support weak-refs (lists, dicts, etc).
                 self._non_weak_ref_objects[object_id] = ObjectSignature(obj)
-        # Get objects that were created during snapshot creation. These need to be excluded.
+        # Get objects that were created during snapshot creation. These need to be excluded
+        # (unless include_memalot_objects is True).
         # We just use a combination of object ID and type here to avoid creating more objects.
         # This isn't perfect, but it's probably good enough, particularly since most objects
         # created during snapshot creation will live as long as the snapshot itself.
@@ -245,8 +248,10 @@ class MemalotUsageSnapshot:
         non-weakly referenceable objects, we base this on heuristics, so we do not know for sure.
         """
         object_id = MemalotObjectId(id(obj))
+        # Skip the snapshot-creation filter if include_memalot_objects is True
         if (
-            object_id in self._ids_during_snapshot_creation
+            not self._include_memalot_objects
+            and object_id in self._ids_during_snapshot_creation
             and type(obj) in self._types_during_snapshot_creation
         ):
             return False
@@ -341,13 +346,16 @@ class MemalotSnapshotManager(MemoryUsageProvider):
         self,
         object_getter: ObjectGetter,
         since_snapshot: MemalotUsageSnapshot | None,
+        include_memalot_objects: bool = False,
     ) -> None:
         if since_snapshot:
             filter_condition = since_snapshot.is_new_since_snapshot
         else:
             filter_condition = None
         self._most_recent_snapshot = MemalotUsageSnapshot(
-            object_getter=object_getter, filter_condition=filter_condition
+            object_getter=object_getter,
+            filter_condition=filter_condition,
+            include_memalot_objects=include_memalot_objects,
         )
         self._most_recent_snapshot_time = datetime.now(timezone.utc)
 

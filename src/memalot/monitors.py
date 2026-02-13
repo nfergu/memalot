@@ -79,6 +79,7 @@ class LeakMonitorImpl(LeakMonitor):
             self._snapshot_manager.generate_new_snapshot(
                 object_getter=self._object_getter,
                 since_snapshot=None,
+                include_memalot_objects=self._options.include_memalot_objects,
             )
 
     def __exit__(
@@ -102,6 +103,7 @@ class LeakMonitorImpl(LeakMonitor):
             self._snapshot_manager.generate_new_snapshot(
                 object_getter=self._object_getter,
                 since_snapshot=self._snapshot_manager.most_recent_snapshot,
+                include_memalot_objects=self._options.include_memalot_objects,
             )
         else:
             # In this case we generate a report. The specific objects in the report will vary
@@ -235,6 +237,7 @@ class LeakMonitorThread(Thread, Stoppable):
         self._all_objects_manager.generate_new_snapshot(
             object_getter=self._object_getter,
             since_snapshot=None,
+            include_memalot_objects=self._options.include_memalot_objects,
         )
         self._sleep_func(self._max_object_lifetime)
         while not self._should_stop:
@@ -264,6 +267,7 @@ class LeakMonitorThread(Thread, Stoppable):
         self._new_objects_manager.generate_new_snapshot(
             object_getter=self._object_getter,
             since_snapshot=self._all_objects_manager.most_recent_snapshot,
+            include_memalot_objects=self._options.include_memalot_objects,
         )
         self._report_generator.generate_report(
             report_id=self._all_objects_manager.report_id,
@@ -285,6 +289,7 @@ class LeakMonitorThread(Thread, Stoppable):
         self._all_objects_manager.generate_new_snapshot(
             object_getter=self._object_getter,
             since_snapshot=None,
+            include_memalot_objects=self._options.include_memalot_objects,
         )
         self._sleep_func(self._max_object_lifetime)
         gc.collect()
@@ -323,14 +328,13 @@ class FilteringObjectGetter(ObjectGetter):
         """
         Get filtered objects by calling the underlying function and applying filters.
         """
-        return filter_objects(
-            objects=self._get_objects_func(self._options.max_untracked_search_depth),
-            excluded_types=EXCLUDED_TYPES,
-            included_type_names=self._options.included_type_names,
-            excluded_type_names=self._options.excluded_type_names,
-            include_object_ids=MemalotObjectIds(),
+        excluded_types = set() if self._options.include_memalot_objects else EXCLUDED_TYPES
+        # When include_memalot_objects is True, don't exclude snapshot-related objects by ID
+        if self._options.include_memalot_objects:
+            exclude_object_ids = MemalotObjectIds()
+        else:
             # These objects may have been created since the previous iteration
-            exclude_object_ids=self._get_ids(
+            exclude_object_ids = self._get_ids(
                 chain.from_iterable(
                     (
                         snapshot_manager.most_recent_snapshot,
@@ -343,7 +347,14 @@ class FilteringObjectGetter(ObjectGetter):
                     )
                     for snapshot_manager in self._snapshot_managers
                 )
-            ),
+            )
+        return filter_objects(
+            objects=self._get_objects_func(self._options.max_untracked_search_depth),
+            excluded_types=excluded_types,
+            included_type_names=self._options.included_type_names,
+            excluded_type_names=self._options.excluded_type_names,
+            include_object_ids=MemalotObjectIds(),
+            exclude_object_ids=exclude_object_ids,
         )
 
     @staticmethod

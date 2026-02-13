@@ -131,6 +131,7 @@ class TestLeakMonitorImpl:
         mock_snapshot_manager.generate_new_snapshot.assert_called_once_with(
             object_getter=mock_object_getter,
             since_snapshot=None,
+            include_memalot_objects=False,
         )
 
         # Check that generate_report was called with correct parameters
@@ -275,8 +276,10 @@ class TestLeakMonitorImpl:
         # Both calls pass the object getter directly
         assert first_call.kwargs["object_getter"] is mock_object_getter
         assert first_call.kwargs["since_snapshot"] is None
+        assert first_call.kwargs["include_memalot_objects"] is False
         assert second_call.kwargs["object_getter"] is mock_object_getter
         assert second_call.kwargs["since_snapshot"] == mock_snapshot_manager.most_recent_snapshot
+        assert second_call.kwargs["include_memalot_objects"] is False
 
     def test_multiple_reports_reset_state_between_iterations(
         self,
@@ -360,8 +363,16 @@ class TestLeakMonitorImpl:
         assert mock_snapshot_manager.generate_new_snapshot.call_count == 2
         mock_snapshot_manager.generate_new_snapshot.assert_has_calls(
             [
-                call(object_getter=object_getter, since_snapshot=None),
-                call(object_getter=object_getter, since_snapshot=None),
+                call(
+                    object_getter=object_getter,
+                    since_snapshot=None,
+                    include_memalot_objects=False,
+                ),
+                call(
+                    object_getter=object_getter,
+                    since_snapshot=None,
+                    include_memalot_objects=False,
+                ),
             ]
         )
 
@@ -468,10 +479,12 @@ class TestLeakMonitorImpl:
         # and since_snapshot=None
         assert first_call.kwargs["object_getter"] is object_getter
         assert first_call.kwargs["since_snapshot"] is None
+        assert first_call.kwargs["include_memalot_objects"] is False
 
         # Check the second call uses since_snapshot=<snapshot>
         assert second_call.kwargs["object_getter"] is object_getter
         assert second_call.kwargs["since_snapshot"] == mock_snapshot_manager.most_recent_snapshot
+        assert second_call.kwargs["include_memalot_objects"] is False
 
         with leak_monitor:
             pass
@@ -566,8 +579,16 @@ class TestLeakMonitorThread:
         # 2. After first iteration with since_snapshot=None (all objects update after report)
         mock_all_objects_manager.generate_new_snapshot.assert_has_calls(
             [
-                call(object_getter=object_getter, since_snapshot=None),
-                call(object_getter=object_getter, since_snapshot=None),
+                call(
+                    object_getter=object_getter,
+                    since_snapshot=None,
+                    include_memalot_objects=False,
+                ),
+                call(
+                    object_getter=object_getter,
+                    since_snapshot=None,
+                    include_memalot_objects=False,
+                ),
             ]
         )
 
@@ -576,6 +597,7 @@ class TestLeakMonitorThread:
         mock_new_objects_manager.generate_new_snapshot.assert_called_once_with(
             object_getter=object_getter,
             since_snapshot=mock_all_objects_manager.most_recent_snapshot,
+            include_memalot_objects=False,
         )
 
         # Check generate_report was called with all expected parameters
@@ -696,9 +718,21 @@ class TestLeakMonitorThread:
         # 3. After second iteration with since_snapshot=None (all objects update after report)
         mock_all_objects_manager.generate_new_snapshot.assert_has_calls(
             [
-                call(object_getter=object_getter, since_snapshot=None),
-                call(object_getter=object_getter, since_snapshot=None),
-                call(object_getter=object_getter, since_snapshot=None),
+                call(
+                    object_getter=object_getter,
+                    since_snapshot=None,
+                    include_memalot_objects=False,
+                ),
+                call(
+                    object_getter=object_getter,
+                    since_snapshot=None,
+                    include_memalot_objects=False,
+                ),
+                call(
+                    object_getter=object_getter,
+                    since_snapshot=None,
+                    include_memalot_objects=False,
+                ),
             ]
         )
 
@@ -710,10 +744,12 @@ class TestLeakMonitorThread:
                 call(
                     object_getter=object_getter,
                     since_snapshot=mock_all_objects_manager.most_recent_snapshot,
+                    include_memalot_objects=False,
                 ),
                 call(
                     object_getter=object_getter,
                     since_snapshot=mock_all_objects_manager.most_recent_snapshot,
+                    include_memalot_objects=False,
                 ),
             ]
         )
@@ -774,13 +810,16 @@ class TestLeakMonitorThread:
         # should have been called. Verify all_objects_manager was called at least once
         # (after warmup)
         mock_all_objects_manager.generate_new_snapshot.assert_called_with(
-            object_getter=object_getter, since_snapshot=None
+            object_getter=object_getter,
+            since_snapshot=None,
+            include_memalot_objects=False,
         )
 
         # Verify new_objects_manager was called at least once with the all_objects snapshot
         mock_new_objects_manager.generate_new_snapshot.assert_called_with(
             object_getter=object_getter,
             since_snapshot=mock_all_objects_manager.most_recent_snapshot,
+            include_memalot_objects=False,
         )
 
         # When we get an exception we sleep for max_object_lifetime
@@ -891,3 +930,77 @@ class TestFilteringObjectGetter:
 
         # Should only have one object: included_obj
         assert len(result) == 1
+
+    def test_include_memalot_objects_false_by_default(
+        self,
+        mock_snapshot_manager: MagicMock,
+    ) -> None:
+        """
+        Test that memalot internal objects are excluded by default when
+        include_memalot_objects is False (the default).
+        """
+        # given
+        from memalot.base import MemalotInt, MemalotList
+
+        memalot_int = MemalotInt(42)
+        memalot_list = MemalotList([1, 2, 3])
+        regular_string = "regular object"
+
+        mock_snapshot_manager.most_recent_snapshot = None
+        mock_snapshot_manager.most_recent_snapshot_time = None
+
+        all_objects = [memalot_int, memalot_list, regular_string]
+        mock_get_objects_func = MagicMock(return_value=all_objects)
+
+        options = Options()  # include_memalot_objects defaults to False
+
+        object_getter = FilteringObjectGetter(
+            get_objects_func=mock_get_objects_func,
+            options=options,
+            snapshot_managers=[mock_snapshot_manager],
+        )
+
+        # when
+        result = object_getter.get_objects()
+
+        # then
+        assert memalot_int not in result
+        assert memalot_list not in result
+        assert regular_string in result
+
+    def test_include_memalot_objects_true(
+        self,
+        mock_snapshot_manager: MagicMock,
+    ) -> None:
+        """
+        Test that memalot internal objects are included when
+        include_memalot_objects is True.
+        """
+        # given
+        from memalot.base import MemalotInt, MemalotList
+
+        memalot_int = MemalotInt(42)
+        memalot_list = MemalotList([1, 2, 3])
+        regular_string = "regular object"
+
+        mock_snapshot_manager.most_recent_snapshot = None
+        mock_snapshot_manager.most_recent_snapshot_time = None
+
+        all_objects = [memalot_int, memalot_list, regular_string]
+        mock_get_objects_func = MagicMock(return_value=all_objects)
+
+        options = Options(include_memalot_objects=True)
+
+        object_getter = FilteringObjectGetter(
+            get_objects_func=mock_get_objects_func,
+            options=options,
+            snapshot_managers=[mock_snapshot_manager],
+        )
+
+        # when
+        result = object_getter.get_objects()
+
+        # then
+        assert memalot_int in result
+        assert memalot_list in result
+        assert regular_string in result

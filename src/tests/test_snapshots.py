@@ -1137,6 +1137,7 @@ class TestMemalotSnapshotManager:
         mock_snapshot_init.assert_called_once_with(
             object_getter=mock_get_objects_func,
             filter_condition=None,
+            include_memalot_objects=False,
         )
 
     def test_snapshot_created_with_filter_condition_when_new_objects_only(
@@ -1169,6 +1170,7 @@ class TestMemalotSnapshotManager:
         assert second_call.kwargs["object_getter"] is mock_get_objects_func
         assert first_snapshot is not None  # Keep Mypy happy
         assert second_call.kwargs["filter_condition"] == first_snapshot.is_new_since_snapshot
+        assert second_call.kwargs["include_memalot_objects"] is False
 
     def test_new_objects_only_requires_existing_snapshot(self, default_options: Options) -> None:
         """

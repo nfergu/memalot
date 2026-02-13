@@ -209,3 +209,7 @@ cython_debug/
 # Ignore the separate lock file for the MCP server
 /src/memalot/mcp_server/uv.lock
 /.aiassistant/
+
+web_ui/node_modules/
+
+CLAUDE.md

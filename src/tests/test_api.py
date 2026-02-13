@@ -305,6 +305,7 @@ class TestLeakMonitorDecorator:
             output_func=None,
             tee_console=False,
             color=True,
+            include_memalot_objects=False,
         )
         mock_leak_monitor.__enter__.assert_called_once()
         mock_leak_monitor.__exit__.assert_called_once()
@@ -401,6 +402,7 @@ class TestLeakMonitorDecorator:
             "output_func": None,
             "tee_console": False,
             "color": True,
+            "include_memalot_objects": False,
         }
         # Override with the specific expected kwargs
         expected_call_kwargs.update(expected_kwargs)
@@ -453,6 +455,7 @@ class TestLeakMonitorDecorator:
             output_func=None,
             tee_console=False,
             color=True,
+            include_memalot_objects=False,
         )
 
 

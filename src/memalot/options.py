@@ -194,6 +194,14 @@ class Options:
     default. Try setting `force_terminal` to `True` if this happens.
     """
 
+    include_memalot_objects: bool = False
+    """
+    Whether to include memalot internal objects in reports. By default, memalot's
+    own internal data structures (such as `MemalotInt`, `MemalotList`, etc.) are
+    excluded from reports to avoid false positives. Set this to `True` to include
+    them, which may be useful for debugging memalot itself.
+    """
+
     def __post_init__(self) -> None:
         if self.output_func is not None and not self.tee_console and self.force_terminal:
             raise InvalidOptionsError(

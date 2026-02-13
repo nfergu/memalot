@@ -41,6 +41,7 @@ def start_leak_monitoring(
     output_func: Callable[[str], None] | None = None,
     tee_console: bool = False,
     color: bool = True,
+    include_memalot_objects: bool = False,
 ) -> Stoppable:
     """
     Starts monitoring for memory leaks. After the warmup period of `warmup_time` seconds,
@@ -158,6 +159,11 @@ def start_leak_monitoring(
         Note: in certain consoles (like when running in an IDE), colors are not printed by
         default. Try setting `force_terminal` to `True` if this happens.
 
+    :param include_memalot_objects: Whether to include memalot internal objects in reports.
+        By default, memalot's own internal data structures are excluded from reports to
+        avoid false positives. Set this to `True` to include them, which may be useful for
+        debugging memalot itself.
+
     :return: A stoppable object that can be used to stop the monitoring by calling the
         `stop()` method.
     """
@@ -184,6 +190,7 @@ def start_leak_monitoring(
         output_func=output_func,
         tee_console=tee_console,
         color=color,
+        include_memalot_objects=include_memalot_objects,
     )
     writer = get_output_writer(options=options)
     report_writer = get_report_writer(options=options)
@@ -249,6 +256,7 @@ def leak_monitor(
     output_func: Callable[[str], None] | None = None,
     tee_console: bool = False,
     color: bool = True,
+    include_memalot_objects: bool = False,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]: ...
 
 
@@ -278,6 +286,7 @@ def leak_monitor(
     output_func: Callable[[str], None] | None = None,
     tee_console: bool = False,
     color: bool = True,
+    include_memalot_objects: bool = False,
 ) -> Callable[P, R]: ...
 
 
@@ -305,6 +314,7 @@ def leak_monitor(
     output_func: Callable[[str], None] | None = None,
     tee_console: bool = False,
     color: bool = True,
+    include_memalot_objects: bool = False,
 ) -> Callable[P, R] | Callable[[Callable[P, R]], Callable[P, R]]:
     """
     Decorator to monitor for memory leaks. After `warmup_calls` warmup calls, object that are
@@ -435,6 +445,11 @@ def leak_monitor(
     :param color: Specifies whether colors should be printed to the console.
         Note: in certain consoles (like when running in an IDE), colors are not printed by
         default. Try setting `force_terminal` to `True` if this happens.
+
+    :param include_memalot_objects: Whether to include memalot internal objects in reports.
+        By default, memalot's own internal data structures are excluded from reports to
+        avoid false positives. Set this to `True` to include them, which may be useful for
+        debugging memalot itself.
     """
 
     def decorator_func(target_func: Callable[P, R]) -> Callable[P, R]:
@@ -462,6 +477,7 @@ def leak_monitor(
             output_func=output_func,
             tee_console=tee_console,
             color=color,
+            include_memalot_objects=include_memalot_objects,
             function_name=decorated_function_name,
         )
 
@@ -505,6 +521,7 @@ def create_leak_monitor(
     output_func: Callable[[str], None] | None = None,
     tee_console: bool = False,
     color: bool = True,
+    include_memalot_objects: bool = False,
     function_name: str | None = None,
 ) -> LeakMonitor:
     """
@@ -640,6 +657,11 @@ def create_leak_monitor(
         Note: in certain consoles (like when running in an IDE), colors are not printed by
         default. Try setting `force_terminal` to `True` if this happens.
 
+    :param include_memalot_objects: Whether to include memalot internal objects in reports.
+        By default, memalot's own internal data structures are excluded from reports to
+        avoid false positives. Set this to `True` to include them, which may be useful for
+        debugging memalot itself.
+
     :param function_name: Optionally, the name of a function that is being decorated
         by the leak monitor, if a decorator is being used. If this is None then we assume that
         the leak monitor is being used as a context manager, not a decorator.
@@ -666,6 +688,7 @@ def create_leak_monitor(
         output_func=output_func,
         tee_console=tee_console,
         color=color,
+        include_memalot_objects=include_memalot_objects,
     )
     writer = get_output_writer(options=options)
     report_writer = get_report_writer(options=options)
