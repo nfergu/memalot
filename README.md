@@ -230,7 +230,7 @@ Note: you *may* have to specify the full path to the `uvx` executable in some ca
 Run this command:
 
 ```bash
-claude mcp add Memalot -- uvx --python '>=3.10' --from memalot[mcp] memalot-mcp
+claude mcp add Memalot -- uvx --python '>=3.10' --from "memalot[mcp]" memalot-mcp
 ```
 
 #### Codex CLI
@@ -238,7 +238,7 @@ claude mcp add Memalot -- uvx --python '>=3.10' --from memalot[mcp] memalot-mcp
 Run this command:
 
 ```bash
-codex mcp add Memalot -- uvx --python '>=3.10' --from memalot[mcp] memalot-mcp
+codex mcp add Memalot -- uvx --python '>=3.10' --from "memalot[mcp]" memalot-mcp
 ```
 
 #### Copilot Coding Agent
